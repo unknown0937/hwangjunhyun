@@ -239,9 +239,12 @@ const DATA = {
   photos: [
     { d: "2026-12-02", img: "", fav: false },
     { d: "2026-12-01", img: "img/jh_profile.jpg", fav: true },
-    { d: "2026-11-20", img: "img/jh_market.jpg", fav: false },
+    { d: "2026-11-22", img: "img/jh_market.jpg", fav: false },
+    { d: "2026-11-20", img: "img/jh_beach_wide.jpg", fav: false },
     { d: "2026-11-12", img: "img/jh_bowls.jpg", fav: false },
     { d: "2026-11-03", img: "img/jh_football.jpg", fav: true },
+    { d: "2026-11-03", img: "img/jh_busstop.jpg", fav: false },
+    { d: "2026-11-03", img: "img/jh_walk.jpg", fav: false },
     { d: "2026-10-29", img: "", fav: true, key: "coffee" },
     { d: "2026-10-15", img: "img/jh_beach.jpg", fav: false },
     { d: "2026-09-01", img: "", fav: true },
@@ -324,9 +327,7 @@ const DATA = {
   insta: {
     followers: 112, following: 180,
     highlights: ["입사", "점심", "퇴근길"],
-    notif: [["hwang.junhyun_10", "님이 회원님의 스토리를 좋아합니다.", "3일"], ["yuna_seo", "님이 회원님을 팔로우하기 시작했습니다.", "2주"], ["hwang.junhyun_10", "님이 회원님을 팔로우하기 시작했습니다.", "4주"]],
-    jh: { id: "hwang.junhyun_10", name: "황준현", bio: "", followers: "1.2만", following: 3,
-      posts: [["2026-11-22", "장 보러", "img/jh_market.jpg"], ["2026-10-03", "생각 정리", "img/jh_bowls.jpg"], ["2026-08-16", "바다", "img/jh_beach.jpg"], ["2026-08-16", "노을", "img/jh_beach_wide.jpg"], ["2025-05-01", "재활 끝나고 산책", "img/jh_walk.jpg"], ["2025-02-01", "시즌 준비", "img/jh_football.jpg"], ["2024-11-20", "훈련장 가는 길", "img/jh_busstop.jpg"]] }
+    notif: [["lee.minhyuk", "님이 회원님의 스토리를 좋아합니다.", "3일"], ["yuna_seo", "님이 회원님을 팔로우하기 시작했습니다.", "2주"], ["daeun.p", "님이 회원님을 팔로우하기 시작했습니다.", "4주"]]
   },
 
   // ───────── 일정 ─────────
@@ -1292,14 +1293,12 @@ VIEWS.tossAcc = () => { let lastD = ''; return `<div class="view ts">${hdr(esc(D
 /* ───── 인스타 ───── */
 function igBar(on){ return `<div class="ig-bar"><button data-ig="insta" class="${on==='me'?'on':''}">프로필</button><button data-ig="igNoti" class="${on==='noti'?'on':''}">알림 ♡</button></div>`; }
 VIEWS.insta = () => { const I = DATA.insta, id = toQwerty(S.last + S.first); return `<div class="view">${hdr('')}<div class="ig-top">${esc(id)}<span>≡</span></div><div class="scroll"><div class="ig-pr"><div class="ig-av"><img src="${avatarSvg('#dbdbdb')}" style="width:100%"></div><div class="ig-st"><div><b>0</b>게시물</div><div><b>${I.followers}</b>팔로워</div><div data-go="igFollow" style="cursor:pointer"><b>${I.following}</b>팔로잉</div></div></div><div class="ig-nm">${esc(fill('{성이름}'))}</div><div class="ig-btns"><button>프로필 편집</button><button>프로필 공유</button></div><div class="ig-hl">${I.highlights.map((h,i) => `<div data-hl="${i}"><i style="background-image:url('${ph('hl'+i)}')"></i>${esc(h)}</div>`).join('')}</div><div class="ig-tabs"><div class="on">게시물</div><div>태그됨</div></div><div class="ig-empty">📷<b>사진 공유</b>사진을 공유하면 회원님의 프로필에 표시됩니다.</div></div>${igBar('me')}</div>`; };
-function igCommon(w){ delegate(w, '[data-ig]', el => { S.stack = [{ v: el.dataset.ig, p: {} }]; renderApp(); }); delegate(w, '[data-go]', el => go(el.dataset.go)); delegate(w, '[data-jh]', () => go('igJh')); }
+function igCommon(w){ delegate(w, '[data-ig]', el => { S.stack = [{ v: el.dataset.ig, p: {} }]; renderApp(); }); delegate(w, '[data-go]', el => go(el.dataset.go)); }
 VIEWS.insta_after = w => { igCommon(w); delegate(w, '[data-hl]', el => openViewer(ph('hl' + el.dataset.hl), DATA.insta.highlights[+el.dataset.hl])); };
-VIEWS.igNoti = () => `<div class="view">${hdr('알림')}<div class="scroll">${DATA.insta.notif.map(n => `<div class="ig-no" ${n[0]===DATA.insta.jh.id?'data-jh':''}><div class="x-av" style="background:${n[0]===DATA.insta.jh.id?`url('${personImg(DATA.jh.key)}') center/cover`:`hsl(${hash(n[0])%360},35%,70%)`}"></div><div><b>${esc(n[0])}</b>${esc(n[1])} <span>${n[2]}</span></div></div>`).join('')}</div>${igBar('noti')}</div>`;
+VIEWS.igNoti = () => `<div class="view">${hdr('알림')}<div class="scroll">${DATA.insta.notif.map(n => `<div class="ig-no"><div class="x-av" style="background:hsl(${hash(n[0])%360},35%,70%)"></div><div><b>${esc(n[0])}</b>${esc(n[1])} <span>${n[2]}</span></div></div>`).join('')}</div>${igBar('noti')}</div>`;
 VIEWS.igNoti_after = igCommon;
-VIEWS.igFollow = () => `<div class="view">${hdr('팔로잉')}<div class="scroll"><div class="ig-no" data-jh><div class="x-av" style="background:url('${personImg(DATA.jh.key)}') center/cover"></div><div><b>${esc(DATA.insta.jh.id)}</b><br><span>${esc(DATA.insta.jh.name)}</span></div></div><div class="ig-no"><div class="x-av" style="background:hsl(${hash('yuna')%360},35%,70%)"></div><div><b>yuna_seo</b><br><span>서유나</span></div></div></div></div>`;
+VIEWS.igFollow = () => `<div class="view">${hdr('팔로잉')}<div class="scroll"><div class="ig-no"><div class="x-av" style="background:hsl(${hash('minhyuk')%360},35%,70%)"></div><div><b>lee.minhyuk</b><br><span>이민혁</span></div></div><div class="ig-no"><div class="x-av" style="background:hsl(${hash('yuna')%360},35%,70%)"></div><div><b>yuna_seo</b><br><span>서유나</span></div></div></div></div>`;
 VIEWS.igFollow_after = igCommon;
-VIEWS.igJh = () => { const J = DATA.insta.jh; return `<div class="view">${hdr(esc(J.id))}<div class="scroll"><div class="ig-pr"><div class="ig-av" style="background-image:url('${personImg(DATA.jh.key)}')"></div><div class="ig-st"><div><b>${J.posts.length}</b>게시물</div><div><b>${J.followers}</b>팔로워</div><div><b>${J.following}</b>팔로잉</div></div></div><div class="ig-nm">${esc(J.name)}</div>${J.bio?`<div class="ig-bio">${esc(J.bio)}</div>`:''}<div class="ig-btns"><button style="background:#efefef">팔로잉 ⌄</button><button>메시지</button></div><div class="ig-tabs"><div class="on">게시물</div><div>릴스</div></div><div class="ig-grid">${J.posts.map((p,i) => `<div data-post="${i}" style="background-image:url('${p[2]||ph('jhpost'+i)}')"></div>`).join('')}</div></div></div>`; };
-VIEWS.igJh_after = w => delegate(w, '[data-post]', el => { const p = DATA.insta.jh.posts[+el.dataset.post]; const [y,m,d] = p[0].split('-'); openViewer(p[2] || ph('jhpost' + el.dataset.post), `${y}년 ${+m}월 ${+d}일 · ${p[1]}`); });
 
 /* ───── 지도 ───── */
 function mapSvg(){
