@@ -55,7 +55,7 @@ const DATA = {
       then: [ { k: "^(응|웅|어|ㅇㅇ)(?![가-힣])|잘\\s?거|자려|졸려|잘게", a: "그럼 자/잘 자. 내일 봐" },
               { k: "아니|안\\s?자|ㄴㄴ|아직", a: "다행이다/갑자기 답이 없어서" } ] },
     reminder: { app: "미리 알림", text: "정기 보고서 제출", when: "지금" },   // 잠금화면 맨 위 알림 (폰을 켜는 이유)
-    noReply: "주무세요?/늦었으니까 주무세요",
+    noReply: "",
     firstReply: "안 주무시고 계셨네요",
     // 말투: 호감도 ask가 되면 말 놓아도 되냐고 물어봄, 거절하면 force에서 그냥 반말
     speech: { ask: 10, force: 20,
@@ -1029,7 +1029,7 @@ function unlock(){
   S.unread.jh = DATA.jh.lock.length;
   DATA.jh.lock.forEach(t => pushMsg('jh', { who: DATA.jh.key, text: fill(t), t: DATA.jh.lockTime }, true));
   renderHome();
-  setTimeout(() => { if (!S.sent && !S.noReplySent){ S.noReplySent = true; play('jh', DATA.jh.key, DATA.jh.noReply); } }, T.noReply*1000);
+  setTimeout(() => { if (DATA.jh.noReply && !S.sent && !S.noReplySent){ S.noReplySent = true; play('jh', DATA.jh.key, DATA.jh.noReply); } }, T.noReply*1000);
   setTimeout(startEvent, T.event*1000);
 }
 
