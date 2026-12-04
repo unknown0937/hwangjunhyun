@@ -21,8 +21,8 @@ const DATA = {
 
   images: {
     wallpaper: "",   // 바탕화면
-    jhProfile: "",   // 황준현 프사 (비우면 카톡 기본 프로필)
-    selfie: ""       // 카톡으로 받는 셀카
+    jhProfile: "img/jh_profile.jpg",   // 황준현 프사 (비우면 카톡 기본 프로필)
+    selfie: "img/jh_selfie.jpg"       // 카톡으로 받는 셀카
   },
 
   // 카톡 등장인물 (로그에서 쓰는 짧은 이름 → 정보)
@@ -238,12 +238,12 @@ const DATA = {
   // ───────── 사진 (img 비우면 자리표시) ─────────
   photos: [
     { d: "2026-12-02", img: "", fav: false },
-    { d: "2026-12-01", img: "", fav: false },
-    { d: "2026-11-20", img: "", fav: false },
-    { d: "2026-11-12", img: "", fav: false },
-    { d: "2026-11-03", img: "", fav: false },
+    { d: "2026-12-01", img: "img/jh_profile.jpg", fav: true },
+    { d: "2026-11-20", img: "img/jh_market.jpg", fav: false },
+    { d: "2026-11-12", img: "img/jh_bowls.jpg", fav: false },
+    { d: "2026-11-03", img: "img/jh_football.jpg", fav: true },
     { d: "2026-10-29", img: "", fav: true, key: "coffee" },
-    { d: "2026-10-15", img: "", fav: false },
+    { d: "2026-10-15", img: "img/jh_beach.jpg", fav: false },
     { d: "2026-09-01", img: "", fav: true },
     { d: "2026-09-01", img: "", fav: false }
   ],
@@ -326,7 +326,7 @@ const DATA = {
     highlights: ["입사", "점심", "퇴근길"],
     notif: [["hwang.junhyun_10", "님이 회원님의 스토리를 좋아합니다.", "3일"], ["yuna_seo", "님이 회원님을 팔로우하기 시작했습니다.", "2주"], ["hwang.junhyun_10", "님이 회원님을 팔로우하기 시작했습니다.", "4주"]],
     jh: { id: "hwang.junhyun_10", name: "황준현", bio: "", followers: "1.2만", following: 3,
-      posts: [["2026-10-03", "물을 너무 자주 주면 안 된대"], ["2025-04-12", "재활 4주 차"], ["2025-02-01", "시즌 준비"], ["2024-11-20", "원정 경기 끝"], ["2024-09-08", "10"], ["2024-05-30", "팀 훈련"], ["2024-03-02", "개막전"]] }
+      posts: [["2026-11-22", "장 보러", "img/jh_market.jpg"], ["2026-10-03", "생각 정리", "img/jh_bowls.jpg"], ["2026-08-16", "바다", "img/jh_beach.jpg"], ["2026-08-16", "노을", "img/jh_beach_wide.jpg"], ["2025-05-01", "재활 끝나고 산책", "img/jh_walk.jpg"], ["2025-02-01", "시즌 준비", "img/jh_football.jpg"], ["2024-11-20", "훈련장 가는 길", "img/jh_busstop.jpg"]] }
   },
 
   // ───────── 일정 ─────────
@@ -1298,8 +1298,8 @@ VIEWS.igNoti = () => `<div class="view">${hdr('알림')}<div class="scroll">${DA
 VIEWS.igNoti_after = igCommon;
 VIEWS.igFollow = () => `<div class="view">${hdr('팔로잉')}<div class="scroll"><div class="ig-no" data-jh><div class="x-av" style="background:url('${personImg(DATA.jh.key)}') center/cover"></div><div><b>${esc(DATA.insta.jh.id)}</b><br><span>${esc(DATA.insta.jh.name)}</span></div></div><div class="ig-no"><div class="x-av" style="background:hsl(${hash('yuna')%360},35%,70%)"></div><div><b>yuna_seo</b><br><span>서유나</span></div></div></div></div>`;
 VIEWS.igFollow_after = igCommon;
-VIEWS.igJh = () => { const J = DATA.insta.jh; return `<div class="view">${hdr(esc(J.id))}<div class="scroll"><div class="ig-pr"><div class="ig-av" style="background-image:url('${personImg(DATA.jh.key)}')"></div><div class="ig-st"><div><b>${J.posts.length}</b>게시물</div><div><b>${J.followers}</b>팔로워</div><div><b>${J.following}</b>팔로잉</div></div></div><div class="ig-nm">${esc(J.name)}</div>${J.bio?`<div class="ig-bio">${esc(J.bio)}</div>`:''}<div class="ig-btns"><button style="background:#efefef">팔로잉 ⌄</button><button>메시지</button></div><div class="ig-tabs"><div class="on">게시물</div><div>릴스</div></div><div class="ig-grid">${J.posts.map((p,i) => `<div data-post="${i}" style="background-image:url('${ph('jhpost'+i)}')"></div>`).join('')}</div></div></div>`; };
-VIEWS.igJh_after = w => delegate(w, '[data-post]', el => { const p = DATA.insta.jh.posts[+el.dataset.post]; const [y,m,d] = p[0].split('-'); openViewer(ph('jhpost' + el.dataset.post), `${y}년 ${+m}월 ${+d}일 · ${p[1]}`); });
+VIEWS.igJh = () => { const J = DATA.insta.jh; return `<div class="view">${hdr(esc(J.id))}<div class="scroll"><div class="ig-pr"><div class="ig-av" style="background-image:url('${personImg(DATA.jh.key)}')"></div><div class="ig-st"><div><b>${J.posts.length}</b>게시물</div><div><b>${J.followers}</b>팔로워</div><div><b>${J.following}</b>팔로잉</div></div></div><div class="ig-nm">${esc(J.name)}</div>${J.bio?`<div class="ig-bio">${esc(J.bio)}</div>`:''}<div class="ig-btns"><button style="background:#efefef">팔로잉 ⌄</button><button>메시지</button></div><div class="ig-tabs"><div class="on">게시물</div><div>릴스</div></div><div class="ig-grid">${J.posts.map((p,i) => `<div data-post="${i}" style="background-image:url('${p[2]||ph('jhpost'+i)}')"></div>`).join('')}</div></div></div>`; };
+VIEWS.igJh_after = w => delegate(w, '[data-post]', el => { const p = DATA.insta.jh.posts[+el.dataset.post]; const [y,m,d] = p[0].split('-'); openViewer(p[2] || ph('jhpost' + el.dataset.post), `${y}년 ${+m}월 ${+d}일 · ${p[1]}`); });
 
 /* ───── 지도 ───── */
 function mapSvg(){
