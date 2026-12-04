@@ -481,10 +481,17 @@ input{font:inherit}
 .kk-item .kb{background:#ff4b3a;color:#fff;font-size:11px;font-weight:600;min-width:19px;height:19px;border-radius:10px;padding:0 6px;display:flex;align-items:center;justify-content:center}
 .kk-room{background:#b9cddf!important}
 .kk-room .hdr{background:#b9cddf}
-.lv-tag{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.7);color:#e5484d;font-size:13px;font-weight:600;border-radius:12px;padding:3px 9px;z-index:2}
-.lv-tag b{color:#333;font-weight:600}
-.lv-pop{position:absolute;right:6px;top:-2px;font-style:normal;font-size:12px;font-weight:700;color:#e5484d;animation:lvpop 1.4s ease-out forwards;pointer-events:none}
-.lv-pop.big{font-size:14px;right:0;white-space:nowrap}
+.lv-bar{position:relative;flex:none;background:#b9cddf;padding:2px 16px 9px;display:flex;align-items:center;gap:8px}
+.lv-bar .hh{color:#e5484d;font-size:15px;line-height:1;transition:transform .3s}
+.lv-bar .hh.beat{animation:beat .5s}
+.lv-bar .tr{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.65);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.lv-bar .fl{height:100%;border-radius:6px;background:linear-gradient(90deg,#ffb3c1,#ff5c7a);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.lv-bar.full .fl{background:linear-gradient(90deg,#ff8fa3,#e5484d);animation:glow 1.6s ease-in-out infinite}
+.lv-bar .lb{font-size:12px;font-weight:600;color:#3a4a5a;min-width:52px;text-align:right;white-space:nowrap}
+.lv-pop{position:absolute;right:16px;top:-14px;font-style:normal;font-size:12px;font-weight:700;color:#e5484d;animation:lvpop 1.4s ease-out forwards;pointer-events:none}
+.lv-pop.big{font-size:14px;white-space:nowrap}
+@keyframes beat{0%,100%{transform:scale(1)}40%{transform:scale(1.45)}}
+@keyframes glow{50%{filter:brightness(1.15)}}
 @keyframes lvpop{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 #ending .end-love{color:#e5484d;font-size:13px;margin-top:10px;opacity:0;transition:opacity 1.5s}
 .kk-room .hdr .back{color:#222}
@@ -1002,8 +1009,8 @@ VIEWS.room = p => {
     foot = `<div class="kk-foot"><input id="kkIn" type="text" enterkeyhint="send" autocomplete="off" ${ro?`readonly value="${esc(fill(DATA.event.question))}"`:'placeholder="메시지 입력"'}><button class="kk-send" id="kkSend" aria-label="전송"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" stroke="#3a1d1d" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>`;
   } else foot = `<div class="kk-lockbar">${r.id==='group' && S.groupDone ? '대화가 끝났어요' : '이 채팅방에는 메시지를 보낼 수 없어요'}</div>`;
   const go = (r.id === 'jh' && S.choice && !S.ended && !S.replying) ? `<button class="kk-go" id="kkGo">${esc(fill(DATA.choice.button))}</button>` : '';
-  const love = r.id === 'jh' ? `<div class="lv-tag" id="loveTag">${loveTag()}</div>` : '';
-  return `<div class="view kk-room">${hdr(esc(roomTitle(r)) + (r.group?` <span style="color:#666;font-weight:400">${r.members.length+1}</span>`:''), { right: love })}<div class="kk-body" id="kkBody">${roomBody(r)}</div>${go}${foot}</div>`;
+  const love = r.id === 'jh' ? loveBar() : '';
+  return `<div class="view kk-room">${hdr(esc(roomTitle(r)) + (r.group?` <span style="color:#666;font-weight:400">${r.members.length+1}</span>`:''), )}${love}<div class="kk-body" id="kkBody">${roomBody(r)}</div>${go}${foot}</div>`;
 };
 VIEWS.room_after = (w, p) => {
   const b = $('#kkBody', w); b.scrollTop = b.scrollHeight;
@@ -1102,15 +1109,27 @@ function parseReply(str){
 function nth(a, n, cycle){ if (!Array.isArray(a)) return a; return cycle ? a[n % a.length] : a[Math.min(n, a.length-1)]; }
 function loveLv(){ return (S.couple || S.love >= DATA.jh.love.accept) ? 2 : 1; }
 function byLv(o){ if (Array.isArray(o)) return o; for (let l = loveLv(); l >= 1; l--) if (o[l]) return o[l]; return o[1]; }
-function loveTag(){ return S.couple ? '♥ <b>연애 중</b>' : `♥ <b>${S.love}</b>`; }
+// 호감도 게이지: accept(50)에서 꽉 참
+function loveState(){
+  const A = DATA.jh.love.accept;
+  if (S.couple) return { pct: 100, full: true, label: '연애 중' };
+  if (S.love >= A) return { pct: 100, full: true, label: '고백 타이밍' };
+  return { pct: Math.round(S.love / A * 100), full: false, label: `호감도 ${S.love}` };
+}
+function loveBar(){ const st = loveState(); return `<div class="lv-bar${st.full?' full':''}" id="loveBar"><span class="hh">♥</span><div class="tr"><div class="fl" style="width:${st.pct}%"></div></div><span class="lb">${st.label}</span></div>`; }
+function drawLove(pop, big){
+  const bar = $('#loveBar'); if (!bar) return;
+  const st = loveState();
+  bar.classList.toggle('full', st.full); bar.querySelector('.fl').style.width = st.pct + '%'; bar.querySelector('.lb').textContent = st.label;
+  const hh = bar.querySelector('.hh'); hh.classList.remove('beat'); void hh.offsetWidth; hh.classList.add('beat');
+  if (pop){ const f = document.createElement('i'); f.className = 'lv-pop' + (big ? ' big' : ''); f.textContent = pop; bar.appendChild(f); setTimeout(() => f.remove(), big ? 2200 : 1400); }
+}
 function addLove(d, big){
   if (!d || S.couple) return;
   S.love = Math.min(100, S.love + d);
-  const tag = $('#loveTag'); if (!tag) return;
-  tag.innerHTML = loveTag();
-  const f = document.createElement('i'); f.className = 'lv-pop' + (big ? ' big' : ''); f.textContent = big ? '결정타 +' + d : '+' + d; tag.appendChild(f); setTimeout(() => f.remove(), big ? 2200 : 1400);
+  drawLove(big ? '결정타 +' + d : '+' + d, big);
 }
-function setCouple(){ S.couple = true; const tag = $('#loveTag'); if (tag) tag.innerHTML = loveTag(); }
+function setCouple(){ S.couple = true; drawLove('♥', true); }
 function decide(text){
   const L = DATA.jh.love;
   let r = null, big = false;
@@ -1239,7 +1258,7 @@ async function ending(){
   S.ended = true;
   const el = $('#ending');
   const C = DATA.choice, lv = S.couple ? 2 : 1;
-  el.innerHTML = C.ending.concat(C.endingLast[lv]).map(t => `<p>${esc(fill(t))}</p>`).join('') + `<h2>${esc(C.endingTitle[lv])}</h2><div class="end-love">${S.couple ? '♥ 연애 중' : '호감도 ' + S.love}</div><button class="again">처음부터 다시 보기</button>`;
+  el.innerHTML = C.ending.concat(C.endingLast[lv]).map(t => `<p>${esc(fill(t))}</p>`).join('') + `<h2>${esc(C.endingTitle[lv])}</h2><div class="end-love">${S.couple ? '♥ 연애 중' : '호감도 ' + S.love + ' / ' + DATA.jh.love.accept}</div><button class="again">처음부터 다시 보기</button>`;
   el.querySelector('.again').onclick = () => location.reload();
   el.classList.add('on');
   await sleep(2200);
