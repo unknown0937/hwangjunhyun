@@ -202,15 +202,6 @@ const DATA = {
 21:07 나: 그게 매력이야
 21:07 유나: 취향 확고하네ㅋㅋㅋㅋ
 ` },
-    { id: "group", title: "최성물산 인턴 동기", group: true, members: ["유나", "민혁", "다은", "지호"], log: `
-[2026-12-02]
-18:30 민혁: 오늘 합동 회식 다들 가지
-18:31 다은: 가야지 고기잖아
-18:31 지호: 자재2팀은 누구 와
-18:32 유나: 박 부장님이랑 준현 씨랑 방글 씨
-18:32 다은: 오 {n이} 좋겠다ㅋㅋㅋ
-18:33 나: 조용히 해
-` },
     { id: "boss", title: "최지원 대리", who: "최지원 대리", log: `
 [2026-12-02]
 17:50 최지원 대리: {n} 인턴님 오늘 회식 일곱 시 종로 소담이에요
@@ -1391,11 +1382,8 @@ async function play(room, who, replyStr){
 async function startEvent(){
   if (S.event || S.ended) return;
   S.event = true;
-  for (const t of DATA.event.friend){ await play('yuna', '유나', [{ text: t }]); }
+  // 친구 카톡, 단톡 없이 조용히 시작 (준현이 집이라고 둘러대기 시작하고 지도에 후보가 뜸)
   showCandidates();
-  for (const [w, t] of DATA.event.groupBefore) await play('group', w, [{ text: t }]);
-  S.groupReady = true; refreshRoom('group');
-  const c = cur(); if (S.app === 'kakao' && c.v === 'room' && c.p.id === 'group') renderApp();
 }
 async function groupAsk(){
   if (S.groupAsked) return; S.groupAsked = true;
