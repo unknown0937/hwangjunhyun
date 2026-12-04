@@ -21,7 +21,7 @@ const DATA = {
 
   images: {
     wallpaper: "",   // 바탕화면
-    jhProfile: "img/jh_profile_suit.jpg",   // 황준현 프사 (비우면 카톡 기본 프로필)
+    jhProfile: "img/jh_profile_suit.jpg",   // 황준현 프사 (호감도 20 전엔 카톡 기본 프로필, 20에 이걸로 바꿈)
     selfie: "img/jh_selfie.jpg"       // 카톡으로 받는 셀카
   },
 
@@ -45,6 +45,10 @@ const DATA = {
     lock: ["인턴 씨", "아까 자리에 목도리 두고 가셨어요", "제 가방에 넣어 놨으니까 내일 자재2팀으로 오세요"],
     lockTime: "23:41",
     // 호감도 30부터 "인턴 씨" 대신 이름으로 부르는 비율, 이름만 따로 불러 주는 확률
+    // 호감도 20이 되면 기본 프사 → 정장 프사로 바꾸고 물어봄
+    profile: { at: 20, msg: "@2/프사 바꿔봤어/어때?",
+      then: [ { k: "잘생|좋|멋|괜찮|예쁘|이쁘|최고|완벽|대박|훈훈|짱|어울|미쳤|굿|귀엽|귀여|설레|심쿵|멋져|ㄷㄷ|와", a: "고마워ㅎㅎ/기분 좋네", bonus: 3 },
+              { k: "별로|이상|그닥|그냥\\s?그래|전에\\s?게|원래\\s?게|글쎄", a: "아 그래?/다시 바꿀까" } ] },
     nameCall: { at: 30, rate: 0.7, extra: 0.2 },
     // 호감도 40부터 내가 10초 동안 아무 말 없으면 (한 번만)
     idle: { at: 40, sec: 10, msg: "{n아}/혹시 지금 자?",
@@ -155,7 +159,7 @@ const DATA = {
       { t0: "그럼 일찍 주무세요", t2: "고생 많았어/나도 요즘 좀 힘들었는데 인턴 씨랑 얘기하니까 낫네", k: "피곤|졸려|졸리|힘들|지쳤|지친", a: "많이 힘들었어?/오늘 회식까지 했으니까 그럴 만해" },
       { t0: "무슨 일 있으세요", t2: "누가 그랬어/말해 봐. 내가 다 들어 줄게", k: "우울|슬퍼|슬프|속상|짜증|눈물|울었|울고", a: "무슨 일 있었어?/얘기하고 싶으면 해. 들을게" },
       { t0: "주무시면 됩니다", t2: "나랑 얘기하면 되지/심심할 틈 없게 해 줄게", k: "심심", a: "심심하면 음악이라도 들어 봐" },
-      { t0: "영하 3도입니다. 따뜻하게 입으세요", t2: "춥지/그러니까 목도리를 왜 두고 가ㅋㅋ", k: "추워|춥다|날씨|눈\\s?와|영하", a: "오늘 영하래/목도리 없이 어떻게 들어갔어" },
+      { t0: "영하 3도입니다. 따뜻하게 입으세요", t2: "춥지/그러니까 목도리를 왜 두고 가ㅋㅋ", k: "추워|춥|날씨|눈\\s?와|영하", a: "오늘 영하래/목도리 없이 어떻게 들어갔어" },
       { t0: "주말엔 쉽니다", t2: "주말엔 시장 가는 거 좋아해/다음에 같이 갈래?", k: "주말|쉬는\\s?날|휴일", a: "주말엔 그냥 시장 구경하거나 음악 들어" },
       { t0: "이 시간엔 안 먹습니다", t2: "종로에 오래된 국밥집 있는데/다음에 데려갈게", k: "뭐\\s?먹|야식|맛집|라면|치킨", a: "이 시간엔 안 먹어/인턴 씨는 뭐 먹는데" },
       { t0: "특별히 없습니다", t2: "음악 듣고, 술 한 잔 하고, 시장 구경하고/아저씨 같다고 하지 마ㅋㅋ", k: "취미|좋아하는\\s?거|뭐\\s?좋아", a: "음악 듣는 거/옛날 노래" },
@@ -359,7 +363,7 @@ const DATA = {
   // ───────── 네이버 블로그 (검색어 match로 찾아야 나옴) ─────────
   blog: {
     match: "황\\s?준현|junhyun",
-    owner: { id: "junhyun_10", nick: "황준현", title: "준현의 기록", intro: "듣고 마신 것들", visits: "오늘 3 · 전체 1,204", prof: "img/jh_profile_suit.jpg" },
+    owner: { id: "junhyun_10", nick: "황준현", title: "준현의 기록", intro: "듣고 마신 것들", visits: "오늘 3 · 전체 1,204", prof: "img/jh_profile.jpg" },
     posts: [
       { d: "2026-11-29", cat: "음악", title: "Waltz for Debby", body: "주말에 LP를 정리했다.\n빌 에반스 Waltz for Debby는 몇 번을 들어도 처음 듣는 것 같다.\n\n요즘 사람들은 재즈를 잘 안 듣는다. 누가 이 판 얘기를 먼저 꺼내 주면 밤새 얘기할 수 있을 것 같다.", like: 4, cmt: 0 },
       { d: "2026-11-22", cat: "일상", title: "시장", img: "img/jh_market.jpg", body: "주말 아침에 망원시장에 다녀왔다. 시장은 사람 사는 냄새가 나서 좋다.\n반찬 가게 사장님이 총각이 혼자 사냐고 물어보셨다.", like: 6, cmt: 1 },
@@ -376,7 +380,7 @@ const DATA = {
       { name: "엄마", t: "12월 2일", text: "우리 딸 회사 첫 합동 회식 하는 날. 늦게 다니지 말고 조심히 들어오기를", like: 7, cmt: 2 },
       { name: "최성물산", t: "11월 28일", text: "[최성물산] 2026 하반기 인턴 여러분, 연말까지 조금만 더 힘내세요!", like: 41, cmt: 3 }
     ],
-    jh: { name: "황준현", prof: "img/jh_profile_suit.jpg", cover: "img/jh_beach_wide.jpg", info: ["최성물산 자재2팀 근무", "전 FC 최성 선수", "서울 거주"], friends: 38,
+    jh: { name: "황준현", prof: "img/jh_profile.jpg", cover: "img/jh_beach_wide.jpg", info: ["최성물산 자재2팀 근무", "전 FC 최성 선수", "서울 거주"], friends: 38,
       posts: [
         { t: "12월 2일", text: "오늘 합동 회식.\n정장은 아직도 어색하다.", img: "img/jh_selfie.jpg", like: 11, cmt: 1, comments: [["강방글", "이야 잘생겼네"]] },
         { t: "11월 27일", text: "요즘 좀 힘들다.\n일도 사람도 전부 처음부터 다시 하는 기분이다.", like: 9, cmt: 2 },
@@ -930,7 +934,7 @@ function selfieSvg(){
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640"><rect width="480" height="640" fill="#3d4250"/><rect y="420" width="480" height="220" fill="#2a2d36"/><circle cx="240" cy="250" r="90" fill="#5b6170"/><path d="M90 640c10-140 80-200 150-200s140 60 150 200z" fill="#5b6170"/><text x="240" y="600" fill="rgba(255,255,255,.35)" font-size="22" text-anchor="middle" font-family="sans-serif">셀카 사진 자리</text></svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
-function personImg(key){ const p = DATA.people[key] || {}; return (p.img && DATA.images[p.img]) || avatarSvg(p.color); }
+function personImg(key){ const p = DATA.people[key] || {}; if (key === DATA.jh.key && !S.profChanged) return avatarSvg(p.color); return (p.img && DATA.images[p.img]) || avatarSvg(p.color); }
 const SELFIE = () => DATA.images.selfie || selfieSvg();
 function photoSrc(p, i){ return p.img || ph('photo' + p.d + i); }
 function namedPhoto(key){ const p = DATA.photos.find(x => x.key === key); return p ? photoSrc(p, DATA.photos.indexOf(p)) : ph(key); }
@@ -1257,7 +1261,7 @@ function decide(text){
   if (!S.firstDone){ S.firstDone = true; if (S.noReplySent && DATA.jh.firstReply) S.firstPre = DATA.jh.firstReply + '/'; }
   // 방금 물어본 질문(약 먹었어? 같은)이 먼저, 그다음 준현이 기다리는 대답(말 놓기, 고백)
   const rude = !S.ended && !S.rudeDone && !S.banmal && tier() === 0 && isBanmal(text) && !new RegExp(SP.mineK, 'i').test(text);
-  if (S.pending){ const pend = S.pending; S.pending = null; for (const f of pend) if (!r && new RegExp(f.k, 'i').test(text)) r = { text: f.a }; }
+  if (S.pending){ const pend = S.pending; S.pending = null; for (const f of pend) if (!r && new RegExp(f.k, 'i').test(text)) r = { text: f.a, bonus: f.bonus || 0 }; }
   if (!r && S.wait){ for (const f of S.wait) if (!r && new RegExp(f.k, 'i').test(text)){ r = { text: f.a, raw: true }; if (f.act === 'couple') r.couple = true; if (f.act === 'banmal') S.banmal = true; } if (r) S.wait = null; }
   if (!r && !S.ended){
     // 내가 말 놓으라고 함
@@ -1282,6 +1286,9 @@ function decide(text){
     // 말 놓기
     if (!S.banmal && !S.banmalAsked && S.love >= SP.ask && !S.wait){ S.banmalAsked = true; out += '/' + SP.askMsg; S.wait = [ Object.assign({ act: 'banmal' }, SP.yes), Object.assign({ act: 'stay' }, SP.no) ]; }
     else if (!S.banmal && S.banmalAsked && S.love >= SP.force){ if (S.wait && S.wait.some(f => f.act === 'banmal')) S.wait = null; S.banmal = true; out += '/' + SP.forceMsg; }
+    // 프사 바꾸기
+    const PF = DATA.jh.profile;
+    if (PF && !S.profChanged && S.love >= PF.at && out === base && !S.wait && !S.pending){ S.profChanged = true; out += '/' + PF.msg; S.pending = PF.then; }
     // 준현이 먼저 고백
     if (!S.couple && !S.confessed && S.love >= L.accept && !r.couple){
       S.since = (S.since || 0) + 1;
