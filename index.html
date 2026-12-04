@@ -107,7 +107,7 @@ const DATA = {
       { k: "위스키|맥캘란|술", a: "한두 잔 했어/맥캘란은 18년부터 마시는 거야. 인턴 월급으로는 아직 이르고", b: "조금. 집에서" },
       { k: "밥|저녁|먹었", a: "회식에서 먹었어/인턴 씨는 고기를 너무 안 먹더라" },
       { k: "배고파|배고프", a: "이 시간에 먹으면 속 안 좋아/정 배고프면 내일 점심 사 줄게" },
-      { k: "사진|셀카|얼굴", a: ["잠깐만@2#셀카/이렇게 찍는 거 맞아?", "한 장이면 됐어/실물은 내일 회사에서 봐"] },
+      { k: "사진|셀카|얼굴", a: ["사진은 잘 안 찍는데@2#셀카/아까 회식 가기 전에 찍은 거/이것밖에 없어", "한 장이면 됐어/실물은 내일 회사에서 봐"] },
       { k: "돈|용돈|만\\s?원|빌려", a: ["@2#입금:50000:밥값/밥값 보냈어. 택시비랑 따로야", "버릇 되겠다/이번엔 안 돼"] },
       { k: "점심|데이트|만나|보자|나와", a: "내일 점심 정도는 사 줄게/구내식당으로ㅋㅋ", b: "오늘은 늦었어/들어가서 자" },
       { k: "내일", a: "내일 아홉 시/목도리 잊지 말고" },
@@ -251,16 +251,7 @@ const DATA = {
   ],
 
   // ───────── 사진 (img 비우면 자리표시) ─────────
-  photos: [
-    { d: "2026-12-01", img: "img/jh_profile.jpg", fav: true },
-    { d: "2026-12-01", img: "img/jh_beach.jpg", fav: false },
-    { d: "2026-12-01", img: "img/jh_beach_wide.jpg", fav: false },
-    { d: "2026-11-22", img: "img/jh_market.jpg", fav: false },
-    { d: "2026-11-12", img: "img/jh_bowls.jpg", fav: false },
-    { d: "2026-11-03", img: "img/jh_football.jpg", fav: true },
-    { d: "2026-10-20", img: "img/jh_busstop.jpg", fav: false },
-    { d: "2026-10-08", img: "img/jh_walk.jpg", fav: false }
-  ],
+  photos: [],
 
   // ───────── 토스 ─────────
   toss: {
@@ -359,11 +350,12 @@ const DATA = {
     ],
     jh: { name: "황준현", prof: "img/jh_profile.jpg", cover: "img/jh_beach_wide.jpg", info: ["최성물산 자재2팀 근무", "전 FC 최성 선수", "서울 거주"], friends: 38,
       posts: [
+        { t: "12월 2일", text: "오늘 합동 회식.\n정장은 아직도 어색하다.", img: "img/jh_selfie.jpg", like: 11, cmt: 3 },
         { t: "11월 27일", text: "요즘 좀 힘들다.\n일도 사람도 전부 처음부터 다시 하는 기분이다.", like: 9, cmt: 2 },
         { t: "11월 20일", text: "퇴근하고 맥캘란 한 잔.\n이게 요즘 내 삶의 낙이다.", like: 14, cmt: 1 },
         { t: "11월 3일", text: "옛날 경기 영상을 다시 봤다.\n그때가 그립다. 요즘은 축구 얘기를 할 사람이 없다.", img: "img/jh_football.jpg", like: 21, cmt: 4 },
         { t: "10월 20일", text: "출근길에 훈련장 앞을 지나갔다.\n괜히 한참 서 있었다.", img: "img/jh_busstop.jpg", like: 15, cmt: 1 },
-        { t: "8월 16일", text: "바다", img: "img/jh_beach.jpg", like: 33, cmt: 5 },
+        { t: "8월 16일", text: "바다", imgs: ["img/jh_beach.jpg", "img/jh_profile.jpg", "img/jh_beach_wide.jpg"], like: 33, cmt: 5 },
         { t: "2025년 5월 1일", text: "재활 끝. 오랜만에 산책", img: "img/jh_walk.jpg", like: 48, cmt: 12 }
       ] }
   },
@@ -460,6 +452,9 @@ input{font:inherit}
 .fb-ph b{font-size:14.5px;display:block}.fb-ph span{font-size:12px;color:#65676b}
 .fb-tx{padding:10px 14px;font-size:15px;line-height:1.5;white-space:pre-line;word-break:keep-all}
 .fb-img{width:100%;display:block;cursor:pointer}
+.fb-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.fb-grid div{aspect-ratio:1;background-size:cover;background-position:center;cursor:pointer}
+.fb-grid div:first-child{grid-column:1/3;aspect-ratio:4/3}
 .fb-ct{display:flex;justify-content:space-between;padding:8px 14px;font-size:13px;color:#65676b;border-bottom:1px solid #e4e6eb;margin:0 0}
 .fb-ac{display:flex;justify-content:space-around;padding:8px 0;font-size:13.5px;color:#65676b;font-weight:600}
 .fb-res{background:#fff;padding:6px 0}
@@ -1377,6 +1372,7 @@ VIEWS.calling_after = (w, p) => {
 /* ───── 사진 ───── */
 VIEWS.photo = () => {
   const by = {}; DATA.photos.forEach((p,i) => { const k = p.d.slice(0,7); (by[k] = by[k] || []).push([p,i]); });
+  if (!DATA.photos.length) return `<div class="view">${hdr('사진')}<div class="scroll"><div class="bl-empty">사진 없음</div></div></div>`;
   return `<div class="view">${hdr('사진')}<div class="scroll">${Object.keys(by).sort().reverse().map(k => { const [y,m] = k.split('-'); return `<div class="ps-month">${y}년 ${+m}월</div><div class="ps-grid">${by[k].map(([p,i]) => `<div class="ps-cell" data-p="${i}" style="background-image:url('${photoSrc(p,i)}')">${p.fav?'<span class="fv">♥</span>':''}</div>`).join('')}</div>`; }).join('')}</div></div>`;
 };
 VIEWS.photo_after = w => delegate(w, '[data-p]', el => { const i = +el.dataset.p, p = DATA.photos[i]; const [y,m,d] = p.d.split('-'); openViewer(photoSrc(p,i), `${y}년 ${+m}월 ${+d}일${p.fav?' ♥':''}`); });
@@ -1448,7 +1444,7 @@ VIEWS.blHome_after = bindBlogLinks;
 VIEWS.blPost = p => { const B = DATA.blog, q = B.posts[p.i]; return `<div class="view">${hdr(esc(B.owner.title))}<div class="scroll"><div class="bl-read"><div class="ct">${esc(q.cat)}</div><h2>${esc(q.title)}</h2><div class="who">${blogAv(B.owner.prof)}${esc(B.owner.nick)} · ${blogDate(q.d)}</div>${q.img ? `<img src="${q.img}" alt="">` : ''}<div class="bd">${esc(q.body)}</div><div class="ft">공감 ${q.like} · 댓글 ${q.cmt}</div></div></div></div>`; };
 
 /* ───── 페이스북 ───── */
-function fbPost(name, prof, p){ return `<div class="fb-post"><div class="fb-ph">${prof ? blogAv(prof) : `<div class="bl-av" style="background:hsl(${hash(name)%360},35%,72%)"></div>`}<div><b>${esc(name)}</b><span>${esc(p.t)} · 🌐</span></div></div><div class="fb-tx">${esc(p.text)}</div>${p.img ? `<img class="fb-img" data-fimg="${p.img}" src="${p.img}" alt="">` : ''}<div class="fb-ct"><span>👍 ${p.like}</span><span>댓글 ${p.cmt}개</span></div><div class="fb-ac"><span>좋아요</span><span>댓글 달기</span><span>공유하기</span></div></div>`; }
+function fbPost(name, prof, p){ return `<div class="fb-post"><div class="fb-ph">${prof ? blogAv(prof) : `<div class="bl-av" style="background:hsl(${hash(name)%360},35%,72%)"></div>`}<div><b>${esc(name)}</b><span>${esc(p.t)} · 🌐</span></div></div><div class="fb-tx">${esc(p.text)}</div>${p.img ? `<img class="fb-img" data-fimg="${p.img}" src="${p.img}" alt="">` : ''}${p.imgs ? `<div class="fb-grid">${p.imgs.map(u => `<div data-fimg="${u}" style="background-image:url('${u}')"></div>`).join('')}</div>` : ''}<div class="fb-ct"><span>👍 ${p.like}</span><span>댓글 ${p.cmt}개</span></div><div class="fb-ac"><span>좋아요</span><span>댓글 달기</span><span>공유하기</span></div></div>`; }
 function fbTop(q){ return `<div class="fb-top"><span class="lg">facebook</span><div class="fb-box"><input id="fbIn" placeholder="Facebook 검색" value="${esc(q||'')}" autocomplete="off" enterkeyhint="search"></div></div>`; }
 function bindFb(w){ const i = $('#fbIn', w); if (i) i.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter'){ e.preventDefault(); i.blur(); const q = i.value.trim(); if (q) go('fbRes', { q }); } }); delegate(w, '[data-fj]', () => go('fbJh')); delegate(w, '[data-fimg]', el => openViewer(el.dataset.fimg, '')); }
 VIEWS.fb = () => `<div class="view fb-view">${hdr('')}${fbTop()}<div class="scroll">${DATA.fb.feed.map(p => fbPost(p.name, '', p)).join('')}</div></div>`;
