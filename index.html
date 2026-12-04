@@ -53,6 +53,9 @@ const DATA = {
       no: { k: "아니|아뇨|싫|안\\s?돼|아직|글쎄|별로", a: "아 그래요?/알겠어요. 그럼 천천히 할게요" },
       forceMsg: "@1.5/근데 이제는 좀 반말하고 싶은데/그냥 놓을게",
       // 내가 먼저 말 놓으라고 할 때
+      rude: "예의 없네요",
+      rudeK: "(해|했어|어|아|야|지|냐|니|자|래|게|거든|잖아|는데|던데|구나|대|라|줘|봐|돼|다|음|함|임|ㅇㅇ|ㄴㄴ|ㅇㅋ)$",
+      politeK: "(요|니다|니까|죠|세요|십시오|예|넵|넹|아뇨|ㅈㅅ)$|^네$",
       mineK: "반말|말\\s?놓|말\\s?편하게|편하게\\s?말|말\\s?까",
       mine: "그래도 돼요?@1/그럼 편하게 할게", mineAfter: "이미 편하게 하고 있잖아ㅋㅋ" },
     // 존댓말일 때 쓰는 말 (반말 문장 = 존댓말 문장)
@@ -1276,7 +1279,8 @@ function decide(text){
   let r = null, big = false;
   if (!S.firstDone){ S.firstDone = true; if (S.noReplySent && DATA.jh.firstReply) S.firstPre = DATA.jh.firstReply + '/'; }
   // 방금 물어본 질문(약 먹었어? 같은)이 먼저, 그다음 준현이 기다리는 대답(말 놓기, 고백)
-  if (S.pending){ const pend = S.pending; S.pending = null; for (const f of pend) if (!r && new RegExp(f.k, 'i').test(text)) r = { text: f.a }; }
+  if (!S.ended && !S.banmal && tier() === 0 && isBanmal(text) && !new RegExp(SP.mineK, 'i').test(text)) r = { text: SP.rude, raw: true, rude: true };
+  if (!r && S.pending){ const pend = S.pending; S.pending = null; for (const f of pend) if (!r && new RegExp(f.k, 'i').test(text)) r = { text: f.a }; }
   if (!r && S.wait){ for (const f of S.wait) if (!r && new RegExp(f.k, 'i').test(text)){ r = { text: f.a, raw: true }; if (f.act === 'couple') r.couple = true; if (f.act === 'banmal') S.banmal = true; } if (r) S.wait = null; }
   if (!r && !S.ended){
     // 내가 말 놓으라고 함
@@ -1294,7 +1298,7 @@ function decide(text){
   let out = r.raw ? r.text : polite(r.text);
   if (S.firstPre){ out = S.firstPre + out; S.firstPre = ''; }
   if (!S.ended){
-    if (big) addLove(10, true); else addLove(L.perMsg + (r.bonus || 0), !!r.bonus);
+    if (r.rude){} else if (big) addLove(10, true); else addLove(L.perMsg + (r.bonus || 0), !!r.bonus);
     if (r.couple) setCouple();
     const base = out;
     // 말 놓기
@@ -1310,6 +1314,14 @@ function decide(text){
     if (out === base && !r.raw && !big && !S.wait && !S.pending && Math.random() < ch){ const left = DATA.jh.stories.filter((x, i) => !S.told[i]); if (left.length){ const st = left[Math.floor(Math.random() * left.length)]; S.told[DATA.jh.stories.indexOf(st)] = true; out += '/@1.5/' + polite(st); } }
   }
   return out;
+}
+function isBanmal(text){
+  const SP = DATA.jh.speech;
+  const t = text.replace(/[\s.,!?~^ㅋㅎㅠㅜ;:)(♥♡\u{1F300}-\u{1FAFF}\u2600-\u27BF]+$/u, '').trim();
+  if (!/[가-힣ㄱ-ㅎ]/.test(t)) return false;
+  if (/^(응|웅|어|ㅇㅇ|ㄴㄴ|아니|그래|ㅇㅋ|오키|굿|안녕|하이|ㅎㅇ)$/.test(t)) return true;
+  if (new RegExp(SP.politeK).test(t)) return false;
+  return new RegExp(SP.rudeK).test(t);
 }
 function decideRaw(text){
   const J = DATA.jh;
