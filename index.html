@@ -1279,8 +1279,8 @@ function decide(text){
   let r = null, big = false;
   if (!S.firstDone){ S.firstDone = true; if (S.noReplySent && DATA.jh.firstReply) S.firstPre = DATA.jh.firstReply + '/'; }
   // 방금 물어본 질문(약 먹었어? 같은)이 먼저, 그다음 준현이 기다리는 대답(말 놓기, 고백)
-  if (!S.ended && !S.banmal && tier() === 0 && isBanmal(text) && !new RegExp(SP.mineK, 'i').test(text)) r = { text: SP.rude, raw: true, rude: true };
-  if (!r && S.pending){ const pend = S.pending; S.pending = null; for (const f of pend) if (!r && new RegExp(f.k, 'i').test(text)) r = { text: f.a }; }
+  const rude = !S.ended && !S.banmal && tier() === 0 && isBanmal(text) && !new RegExp(SP.mineK, 'i').test(text);
+  if (S.pending){ const pend = S.pending; S.pending = null; for (const f of pend) if (!r && new RegExp(f.k, 'i').test(text)) r = { text: f.a }; }
   if (!r && S.wait){ for (const f of S.wait) if (!r && new RegExp(f.k, 'i').test(text)){ r = { text: f.a, raw: true }; if (f.act === 'couple') r.couple = true; if (f.act === 'banmal') S.banmal = true; } if (r) S.wait = null; }
   if (!r && !S.ended){
     // 내가 말 놓으라고 함
@@ -1296,9 +1296,10 @@ function decide(text){
   }
   if (!r) r = decideRaw(text);
   let out = r.raw ? r.text : polite(r.text);
+  if (rude) out = SP.rude + '/' + out;
   if (S.firstPre){ out = S.firstPre + out; S.firstPre = ''; }
   if (!S.ended){
-    if (r.rude){} else if (big) addLove(10, true); else addLove(L.perMsg + (r.bonus || 0), !!r.bonus);
+    if (big) addLove(10, true); else addLove(L.perMsg + (r.bonus || 0), !!r.bonus);
     if (r.couple) setCouple();
     const base = out;
     // 말 놓기
