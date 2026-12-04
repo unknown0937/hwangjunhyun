@@ -46,69 +46,80 @@ const DATA = {
     lockTime: "23:41",
     noReply: "자?/늦었으니까 자",
     firstReply: "안 자고 있었구나",
-    // 호감도: 처음 값, 단계 기준(2단계·3단계), 단계가 오를 때 준현이 덧붙이는 말
-    love: { start: 20, lv2: 40, lv3: 70,
-      up: { 2: "@1.5/근데 인턴 씨는 원래 이렇게 말이 많아?/싫다는 건 아니고", 3: "@1.5/이상하네/인턴 씨랑 얘기하면 시간이 빨리 가", 4: "@1.5/내일 점심 같이 먹을래?/구내식당 말고" } },
+    // 호감도: 말 한 번에 +1, 취향저격 결정타(처음 한 번씩) +10, accept 이상이면 고백을 받아 줌
+    love: { start: 0, perMsg: 1, accept: 50, confessAfter: 5,
+      hits: [
+        { k: "빌\\s?에반스|에반스|waltz|왈츠|데비|재즈", a: "진짜 찾아봤구나@1.5/숙제 해 온 사람은 인턴 씨가 처음이야/무슨 곡 들었는지 내일 얘기해 줘" },
+        { k: "맥캘란|싱글\\s?몰트|위스키", a: "맥캘란을 알아?/의외네@1.5/다음에 제대로 된 데서 한 잔 살게. 인턴 월급으로는 아직 이르니까" },
+        { k: "축구|선수|경기|골 넣", a: "그걸 어떻게 알았어@2/옛날 얘기라 이제 아무도 안 물어보는데/좀 고맙네" }
+      ],
+      // 고백 (내가 할 때)
+      confessK: "좋아해|좋아합니다|좋아한다고|좋아하는 것 같|사귀|사귈|사랑|만나\\s?볼래|애인|연애하",
+      reject: ["그런 말은 아껴 둬/취한 건 아니지?", "두 번이나 말하네/내일 맨정신에 다시 말해 봐", "인턴 씨, 나 생각보다 복잡한 사람이야/그것만 알아 둬"],
+      yes: "@2/나도/사실 나도 언제 말할까 고민하고 있었어@1.5/근데 이런 건 카톡 말고 얼굴 보고 들었어야 했는데/내일부터 인턴 씨 말고 이름으로 불러도 돼?",
+      after: "알아ㅋㅋ/나도",
+      // 준현이 먼저 고백 (호감도 넘고 confessAfter번 더 말해도 내가 고백 안 하면)
+      confess: "@2/인턴 씨/할 말 있는데@2/나 인턴 씨 좋아하는 것 같아/대답은 천천히 해도 돼",
+      confessYes: { k: "^(응|웅|네|넹|넵|예|ㅇㅇ|어)|나도|저도|좋아|당연|사귀", a: "@1.5/그럼 된 거다/이제 이름으로 불러도 되지?" },
+      confessNo: { k: "아니|아뇨|싫|글쎄|미안|죄송|모르겠", a: "그렇구나@1.5/그래도 말해서 후련하네/내일 회사에서는 평소처럼 하자" } },
     // 기본 대답 (단계별)
-    defaults: { 1: ["응", "그렇구나", "그래서?", "듣고 있어"], 2: ["응, 듣고 있어", "그렇구나ㅋㅋ", "그래서 어떻게 됐는데", "계속 얘기해"], 3: ["응ㅋㅋ", "그래서?", "인턴 씨 얘기는 계속 듣게 되네", "밤 되니까 말이 많아지네ㅋㅋ 싫진 않아"] },
-    defaultsAfter: { 1: ["음", "그래", "그건 내일 회사에서 얘기해"], 3: ["응", "그렇구나", "그건 나중에 얘기해 줄게"] },
+    // 기본 대답 (1: 보통, 2: 호감도 accept 이상이거나 사귀는 중)
+    defaults: { 1: ["응", "그렇구나", "그래서?", "듣고 있어", "그래서 어떻게 됐는데"], 2: ["응ㅋㅋ", "그래서?", "인턴 씨 얘기는 계속 듣게 되네", "밤 되니까 말이 많아지네ㅋㅋ 싫진 않아"] },
+    defaultsAfter: { 1: ["음", "그래", "그건 내일 회사에서 얘기해"], 2: ["응", "그렇구나", "그건 나중에 얘기해 줄게"] },
     jealous: "자꾸 다른 남자 얘기하네/일부러 그러는 거면 성공했어",
     call: { before: "전화는 좀 그래/할 말 있으면 여기다 해", after: "지금은 전화 못 받아/조용한 데라서" },
     rules: [
-      { h: 2, k: "목도리", a: ["내 가방에 잘 있어/내일 찾으러 와", "목도리 걱정은 그만해. 잘 있으니까"] },
-      { h: 3, k: "택시", a: "택시비는 안 갚아도 돼/그런 건 갚는 거 아니야" },
-      { h: 0, k: "볼일", a: ["그냥 일이 좀 있었어", "그건 몰라도 돼"], b: ["다 보고 들어왔어", "왜 자꾸 물어봐"] },
-      { h: 0, k: "을지로", a: "을지로? 거긴 왜", b: ["을지로가 왜", "그 동네 갈 일 없어", "누가 그래?"] },
-      { h: 0, k: "^어디$|어디(야|예요|에요|세요|인데|있|가)|어디\\?|집이에요|집이야|집\\?", a: ["이제 집 들어왔어", "집이라니까"], b: ["집이지 어디야", "집이라니까", "왜 자꾸 물어. 집이야"] },
-      { h: 2, k: "뭐\\s?해|뭐하|뭐 하", a: "뉴스 보고 있었어/그냥 기사 좀", b: "그냥 있어. 집에서" },
-      { h: 2, k: "안\\s?자(요)?\\?|자요\\?|자\\?|주무세요\\?|잘 거", a: "아직/원래 잠이 별로 없어/뉴스 좀 보느라" },
-      { h: 3, k: "안\\s?자|못\\s?자|잠이 안", a: "이 시간까지 안 자고 뭐 해/내 연락 기다렸어?",
+      { k: "목도리", a: ["내 가방에 잘 있어/내일 찾으러 와", "목도리 걱정은 그만해. 잘 있으니까"] },
+      { k: "택시", a: "택시비는 안 갚아도 돼/그런 건 갚는 거 아니야" },
+      { k: "볼일", a: ["그냥 일이 좀 있었어", "그건 몰라도 돼"], b: ["다 보고 들어왔어", "왜 자꾸 물어봐"] },
+      { k: "을지로", a: "을지로? 거긴 왜", b: ["을지로가 왜", "그 동네 갈 일 없어", "누가 그래?"] },
+      { k: "^어디$|어디(야|예요|에요|세요|인데|있|가)|어디\\?|집이에요|집이야|집\\?", a: ["이제 집 들어왔어", "집이라니까"], b: ["집이지 어디야", "집이라니까", "왜 자꾸 물어. 집이야"] },
+      { k: "뭐\\s?해|뭐하|뭐 하", a: "뉴스 보고 있었어/그냥 기사 좀", b: "그냥 있어. 집에서" },
+      { k: "안\\s?자(요)?\\?|자요\\?|자\\?|주무세요\\?|잘 거", a: "아직/원래 잠이 별로 없어/뉴스 좀 보느라" },
+      { k: "안\\s?자|못\\s?자|잠이 안", a: "이 시간까지 안 자고 뭐 해/내 연락 기다렸어?",
         then: [ { k: "^(응|웅|네|넹|넵|ㅇㅇ|어|예)|기다렸", a: "솔직하네ㅋㅋ/그럼 됐어. 이제 자" },
                 { k: "아니|아뇨|아닌데", a: "그렇구나. 좀 아쉽네" } ] },
-      { h: 3, k: "아파\\?|아프세요|아파요\\?|아프지|다쳤", a: "멀쩡해/걱정해 주는 거야?" },
-      { h: 3, k: "아파|아프다|아파요|열\\s?나|감기|머리 아", a: "어디 아파/약은 먹었어?",
+      { k: "아파\\?|아프세요|아파요\\?|아프지|다쳤", a: "멀쩡해/걱정해 주는 거야?" },
+      { k: "아파|아프다|아파요|열\\s?나|감기|머리 아", a: "어디 아파/약은 먹었어?",
         then: [ { k: "^(응|웅|네|넹|먹었|ㅇㅇ)", a: "그럼 됐어/따뜻한 물 마시고 일찍 자" },
                 { k: "아니|아뇨|안 먹|없어", a: "편의점 가서 상비약이라도 사 먹어/내일도 아프면 최 대리님한테 말해 둘게" } ] },
-      { h: 1, lv3: ["예뻐", "몇 번 물어도 똑같아ㅋㅋ"], k: "(나|저) (안 )?(예뻐|이뻐|예쁘)|예뻐\\?|이뻐\\?|예뻐요\\?|예쁘죠\\?|예쁜가요", a: ["그걸 꼭 말로 들어야 돼?", "회사에서 다들 쳐다보는 거 몰라?", "같은 걸 몇 번 물어ㅋㅋ"] },
-      { h: 2, k: "예뻐|이뻐|예쁘다|예뻐요", a: "남자한테 예쁘다고?/처음 들어 보는 말이네ㅋㅋ" },
-      { h: 3, k: "잘생|멋있|멋져|까리|섹시", a: ["알아", "눈이 높네ㅋㅋ", "칭찬은 한 번이면 돼"] },
-      { h: 2, lv3: "귀엽다는 소리는 처음 듣네/인턴 씨한테 들으니까 싫진 않아", k: "귀여|귀엽", a: "귀엽다는 소리는 처음 듣네/싫진 않아" },
-      { h: -5, k: "아저씨|할아버지|꼰대|아재|영감", a: ["아저씨라니. 이 얼굴 보고", "취향이 좀 그렇다는 소리는 들어", "꼰대는 좀 상처네ㅋㅋ"] },
-      { h: 1, k: "몇\\s?살|나이", a: ["스물여섯", "왜, 많아 보여?"] },
-      { h: 2, lv3: "그걸 꼭 말로 해야 알아?/모르는 척하는 거면 반칙이야", k: "(나|저|날|절)\\s?(를|을)?\\s?좋아|^좋아해(요)?\\?$", a: "글쎄/싫었으면 이 시간에 답장 안 했겠지" },
-      { h: 4, lv3: ["알아/티 나", "취한 건 아니지?/내일 맨정신에 한 번 더 말해 줘", "알았어. 나도 생각해 볼게"], k: "^좋아(해|해요|합니다)|(준현|당신|너|선배)\\s?(씨|님)?\\s?(를|을)?\\s?좋아|좋아한다고", a: ["그런 말은 아껴 둬/취한 건 아니지?", "두 번이나 말하네/내일 맨정신에 다시 말해 봐", "알았어. 들었어"] },
-      { h: 2, lv3: ["그런 말은 술 깨고 해/근데 기분은 좋네", "진심이야?"], k: "사랑", a: ["그런 말은 술 깨고 해", "진심이야?"] },
-      { h: 2, lv3: ["그런 말은 내가 먼저 하려고 했는데", "내일 얼굴 보고 얘기하자", "나 생각보다 복잡한 사람이야. 그래도 괜찮으면"], k: "사귀|사귈|연애|만나\\s?볼래|만나볼래", a: ["그런 말은 쉽게 하는 거 아니야", "또 그러네", "나 생각보다 복잡한 사람이야. 그것만 알아 둬"] },
-      { h: -3, lv3: "인턴 씨/그런 건 카톡으로 하는 거 아니야", k: "키스|뽀뽀|안아", a: "인턴 씨/거기까지" },
-      { h: 4, lv3: ["나도/아니, 내일 보면 되잖아", "자꾸 그러면 나도 곤란해"], k: "보고\\s?싶", a: ["회사에서 매일 보잖아/내일 아침 아홉 시에 또 볼 텐데", "자꾸 그러면 나도 곤란해"] },
-      { h: 1, lv3: "질투는 무슨/조금은 했을지도", k: "질투", a: "질투는 무슨" },
-      { h: -3, k: "소개팅|선배|대리님|과장님|오빠|남친|남자친구|민혁|지호|남자", tag: "other",
+      { lv2: ["예뻐", "몇 번 물어도 똑같아ㅋㅋ"], k: "(나|저) (안 )?(예뻐|이뻐|예쁘)|예뻐\\?|이뻐\\?|예뻐요\\?|예쁘죠\\?|예쁜가요", a: ["그걸 꼭 말로 들어야 돼?", "회사에서 다들 쳐다보는 거 몰라?", "같은 걸 몇 번 물어ㅋㅋ"] },
+      { k: "예뻐|이뻐|예쁘다|예뻐요", a: "남자한테 예쁘다고?/처음 들어 보는 말이네ㅋㅋ" },
+      { k: "잘생|멋있|멋져|까리|섹시", a: ["알아", "눈이 높네ㅋㅋ", "칭찬은 한 번이면 돼"] },
+      { lv2: "귀엽다는 소리는 처음 듣네/인턴 씨한테 들으니까 싫진 않아", k: "귀여|귀엽", a: "귀엽다는 소리는 처음 듣네/싫진 않아" },
+      { k: "아저씨|할아버지|꼰대|아재|영감", a: ["아저씨라니. 이 얼굴 보고", "취향이 좀 그렇다는 소리는 들어", "꼰대는 좀 상처네ㅋㅋ"] },
+      { k: "몇\\s?살|나이", a: ["스물여섯", "왜, 많아 보여?"] },
+      { lv2: "그걸 꼭 말로 해야 알아?/모르는 척하는 거면 반칙이야", k: "(나|저|날|절)\\s?(를|을)?\\s?좋아|^좋아해(요)?\\?$", a: "글쎄/싫었으면 이 시간에 답장 안 했겠지" },
+      { lv2: "인턴 씨/그런 건 카톡으로 하는 거 아니야", k: "키스|뽀뽀|안아", a: "인턴 씨/거기까지" },
+      { lv2: ["나도/아니, 내일 보면 되잖아", "자꾸 그러면 나도 곤란해"], k: "보고\\s?싶", a: ["회사에서 매일 보잖아/내일 아침 아홉 시에 또 볼 텐데", "자꾸 그러면 나도 곤란해"] },
+      { lv2: "질투는 무슨/조금은 했을지도", k: "질투", a: "질투는 무슨" },
+      { k: "소개팅|선배|대리님|과장님|오빠|남친|남자친구|민혁|지호|남자", tag: "other",
         a: "그 사람 어느 부서야", by: { "소개팅": "소개팅? 누가 해 주는데", "오빠": "오빠? 누구", "민혁": "민혁 씨는 인사성이 밝더라", "지호": "지호 씨는 회식 때 말이 없던데" },
         again: "또 그 사람 얘기야" },
-      { h: -5, k: "강재성|재성", a: "그 이름은 내 앞에서 꺼내지 마" },
-      { h: 0, k: "강재경|재경", a: "재경이는/아니, 강 사장님은 왜" },
-      { h: 1, k: "회장|강용호", a: ["회장님 얘기는 왜 해", "좋은 분이야. 고집이 좀 세서 그렇지", "그 얘기는 그만하자"] },
-      { h: 0, k: "이상재|전무", a: "전무님을 인턴이 어떻게 알아" },
-      { h: 1, k: "박봉기|박\\s?부장|부장님", a: "박 부장님 좋은 사람이야/잔소리가 좀 많아서 그렇지" },
-      { h: 0, k: "강방글|방글", a: "방글 씨는 같은 팀 동기야/그 이상은 아니고" },
-      { h: 4, k: "축구|공\\s?차|선수", a: ["공은 이제 안 차. 무릎이 예전 같지 않아서", "옛날 얘기야"] },
-      { h: 6, k: "엘피|LP|lp|재즈|빌\\s?에반스|음악|노래", a: ["빌 에반스는 찾아봤어?", "숙제 검사는 내일 할게"], b: "음악 얘기는 갑자기 왜" },
-      { h: 3, k: "위스키|맥캘란|술", a: "한두 잔 했어/맥캘란은 18년부터 마시는 거야. 인턴 월급으로는 아직 이르고", b: "조금. 집에서" },
-      { h: 2, k: "밥|저녁|먹었", a: "회식에서 먹었어/인턴 씨는 고기를 너무 안 먹더라" },
-      { h: 1, k: "배고파|배고프", a: "이 시간에 먹으면 속 안 좋아/정 배고프면 내일 점심 사 줄게" },
-      { h: 2, k: "사진|셀카|얼굴", a: ["잠깐만@2#셀카/이렇게 찍는 거 맞아?", "한 장이면 됐어/실물은 내일 회사에서 봐"] },
-      { h: -4, k: "돈|용돈|만\\s?원|빌려", a: ["@2#입금:50000:밥값/밥값 보냈어. 택시비랑 따로야", "버릇 되겠다/이번엔 안 돼"] },
-      { h: 3, k: "점심|데이트|만나|보자|나와", a: "내일 점심 정도는 사 줄게/구내식당으로ㅋㅋ", b: "오늘은 늦었어/들어가서 자" },
-      { h: 1, k: "내일", a: "내일 아홉 시/목도리 잊지 말고" },
-      { h: 1, k: "인턴|정규직|전환|평가", a: "열심히 하면 돼/내가 보기엔 잘하고 있어" },
-      { h: 0, k: "회사|출근|야근", a: "회사 얘기는 회사에서 하자" },
-      { h: 2, k: "반말|말\\s?놓", a: "회사 밖에서는 편하게 말해도 돼" },
-      { h: 1, k: "답장|읽씹|카톡", a: "답장은 늦어도 꼭 해/그게 예의니까" },
-      { h: 3, k: "고마워|고맙|감사", a: "인사는 됐어|그런 건 내일 커피로 갚아" },
-      { h: 1, k: "미안|죄송", a: "뭐가 미안해" },
-      { h: -3, k: "싫어", a: "뭐가 싫은지 말을 해야 알지" },
-      { h: 2, lv3: "응, 잘 자/꿈에 회사 나오지 말고ㅋㅋ", k: "잘\\s?자|굿나잇|잘게|자러|주무세요", a: "응, 잘 자/내일 지각하지 말고" },
-      { h: 1, k: "^[ㅋㅎ\\s]+$", a: "뭐가 그렇게 웃겨ㅋㅋ" }
+      { k: "강재성|재성", a: "그 이름은 내 앞에서 꺼내지 마" },
+      { k: "강재경|재경", a: "재경이는/아니, 강 사장님은 왜" },
+      { k: "회장|강용호", a: ["회장님 얘기는 왜 해", "좋은 분이야. 고집이 좀 세서 그렇지", "그 얘기는 그만하자"] },
+      { k: "이상재|전무", a: "전무님을 인턴이 어떻게 알아" },
+      { k: "박봉기|박\\s?부장|부장님", a: "박 부장님 좋은 사람이야/잔소리가 좀 많아서 그렇지" },
+      { k: "강방글|방글", a: "방글 씨는 같은 팀 동기야/그 이상은 아니고" },
+      { k: "축구|공\\s?차|선수", a: ["공은 이제 안 차. 무릎이 예전 같지 않아서", "옛날 얘기야"] },
+      { k: "엘피|LP|lp|재즈|빌\\s?에반스|음악|노래", a: ["빌 에반스는 찾아봤어?", "숙제 검사는 내일 할게"], b: "음악 얘기는 갑자기 왜" },
+      { k: "위스키|맥캘란|술", a: "한두 잔 했어/맥캘란은 18년부터 마시는 거야. 인턴 월급으로는 아직 이르고", b: "조금. 집에서" },
+      { k: "밥|저녁|먹었", a: "회식에서 먹었어/인턴 씨는 고기를 너무 안 먹더라" },
+      { k: "배고파|배고프", a: "이 시간에 먹으면 속 안 좋아/정 배고프면 내일 점심 사 줄게" },
+      { k: "사진|셀카|얼굴", a: ["잠깐만@2#셀카/이렇게 찍는 거 맞아?", "한 장이면 됐어/실물은 내일 회사에서 봐"] },
+      { k: "돈|용돈|만\\s?원|빌려", a: ["@2#입금:50000:밥값/밥값 보냈어. 택시비랑 따로야", "버릇 되겠다/이번엔 안 돼"] },
+      { k: "점심|데이트|만나|보자|나와", a: "내일 점심 정도는 사 줄게/구내식당으로ㅋㅋ", b: "오늘은 늦었어/들어가서 자" },
+      { k: "내일", a: "내일 아홉 시/목도리 잊지 말고" },
+      { k: "인턴|정규직|전환|평가", a: "열심히 하면 돼/내가 보기엔 잘하고 있어" },
+      { k: "회사|출근|야근", a: "회사 얘기는 회사에서 하자" },
+      { k: "반말|말\\s?놓", a: "회사 밖에서는 편하게 말해도 돼" },
+      { k: "답장|읽씹|카톡", a: "답장은 늦어도 꼭 해/그게 예의니까" },
+      { k: "고마워|고맙|감사", a: "인사는 됐어|그런 건 내일 커피로 갚아" },
+      { k: "미안|죄송", a: "뭐가 미안해" },
+      { k: "싫어", a: "뭐가 싫은지 말을 해야 알지" },
+      { lv2: "응, 잘 자/꿈에 회사 나오지 말고ㅋㅋ", k: "잘\\s?자|굿나잇|잘게|자러|주무세요", a: "응, 잘 자/내일 지각하지 말고" },
+      { k: "^[ㅋㅎ\\s]+$", a: "뭐가 그렇게 웃겨ㅋㅋ" }
     ]
   },
 
@@ -192,15 +203,15 @@ const DATA = {
   choice: {
     button: "지금 저도 거기로 갈게요",
     correct: "와/거길 어떻게 알았어@2/오지 말라고 해도 올 거지/2층 맨 안쪽 자리야/택시에서 내리면 연락해. 계단 어두우니까 내가 내려갈게",
-    // 호감도 단계별 마지막 줄과 제목
-    ending: [
+        ending: [
       "간판 없는 계단을 올라가자 오래된 재즈가 먼저 나를 맞았다.",
       "맨 안쪽 자리, 그는 잔을 내려놓고 옆 의자를 빼 주었다.",
       "\"인턴 월급으로 올 데는 아닌데.\"",
       "\"오늘만 내가 살게. 대신 내일 지각하면 안 돼.\""
     ],
-    endingLast: { 1: "그는 끝까지 나를 인턴 씨라고 불렀다. 그래도 그날 밤, 옆자리는 내 차지였다.", 2: "인턴 씨, 하고 부르는 그의 목소리가 오늘은 조금 부드러웠다.", 3: "그날 처음으로, 그가 나를 인턴 씨가 아니라 {n} 씨라고 불렀다." },
-    endingTitle: { 1: "NORMAL ENDING", 2: "GOOD ENDING", 3: "HAPPY ENDING" }
+    // 사귀게 됐으면 2, 아니면 1
+    endingLast: { 1: "그는 끝까지 나를 인턴 씨라고 불렀다. 그래도 그날 밤, 옆자리는 내 차지였다.", 2: "그날 처음으로, 그가 나를 인턴 씨가 아니라 {n} 씨라고 불렀다." },
+    endingTitle: { 1: "NORMAL ENDING", 2: "HAPPY ENDING" }
   },
 
   // ───────── 지도 ─────────
@@ -321,13 +332,6 @@ const DATA = {
       { k: "인턴|회식", name: "퇴근하고싶다", id: "want_home", t: "22:10", x: "인턴 회식 2차 자연스럽게 빠지는 법 아시는 분" },
       { k: "빌|에반스", name: "재즈한잔", id: "jazz_cup", t: "19:30", x: "빌 에반스 듣는 20대 남자 있으면 소개 좀 해 줘" }
     ]
-  },
-
-  // ───────── 인스타그램 ─────────
-  insta: {
-    followers: 112, following: 180,
-    highlights: [],
-    notif: [["lee.minhyuk", "님이 회원님의 스토리를 좋아합니다.", "3일"], ["yuna_seo", "님이 회원님을 팔로우하기 시작했습니다.", "2주"], ["daeun.p", "님이 회원님을 팔로우하기 시작했습니다.", "4주"]]
   },
 
   // ───────── 일정 ─────────
@@ -480,7 +484,7 @@ input{font:inherit}
 .lv-tag{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.7);color:#e5484d;font-size:13px;font-weight:600;border-radius:12px;padding:3px 9px;z-index:2}
 .lv-tag b{color:#333;font-weight:600}
 .lv-pop{position:absolute;right:6px;top:-2px;font-style:normal;font-size:12px;font-weight:700;color:#e5484d;animation:lvpop 1.4s ease-out forwards;pointer-events:none}
-.lv-pop.neg{color:#6b7280}
+.lv-pop.big{font-size:14px;right:0;white-space:nowrap}
 @keyframes lvpop{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 #ending .end-love{color:#e5484d;font-size:13px;margin-top:10px;opacity:0;transition:opacity 1.5s}
 .kk-room .hdr .back{color:#222}
@@ -762,7 +766,7 @@ function fit(){
 addEventListener('resize', fit); fit();
 
 /* ───── 상태 ───── */
-const S = { love: DATA.jh.love.start, lvl: 1, last:'', first:'', unlocked:false, event:false, ended:false, counts:{}, other:0, jealousDone:false,
+const S = { love: DATA.jh.love.start, hit: {}, couple: false, last:'', first:'', unlocked:false, event:false, ended:false, counts:{}, other:0, jealousDone:false,
   pending:null, choice:null, chosen:{}, sent:false, noReplySent:false, firstDone:false, groupAsked:false, groupDone:false,
   selfie:0, money:0, queue:[], replying:false, debounce:null, typingRoom:null, stack:[], app:null, unread:{}, candShown:false, mapPos:null, calMonth:null, calSel:null };
 
@@ -845,7 +849,6 @@ const ICON = {
   photo: `<svg viewBox="0 0 40 40">${['#f9c440','#f5793b','#e94b6b','#a35fd6','#4a7cf0','#38b6e6','#4cc36b','#a6d34a'].map((c,i)=>`<ellipse cx="20" cy="11" rx="4.5" ry="9" fill="${c}" opacity=".85" transform="rotate(${i*45} 20 20)"/>`).join('')}</svg>`,
   safari: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#1e88f7"/><circle cx="20" cy="20" r="15" fill="none" stroke="#fff" stroke-width=".6" stroke-dasharray="1 2.2"/><path d="M27 13l-9 5 4 4z" fill="#ff3b30"/><path d="M13 27l5-9 4 4z" fill="#fff"/></svg>`,
   toss: `<svg viewBox="0 0 40 40"><path d="M9 14c0-3 3-5 6-4l16 6c3 1 3 5 0 6l-16 6c-3 1-6-1-6-4z" fill="#3182f6"/></svg>`,
-  insta: `<svg viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="20" r="5.6" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="27" cy="13" r="1.6" fill="#fff"/></svg>`,
   map: `<svg viewBox="0 0 40 40"><path d="M2 26 L38 14" stroke="#fff" stroke-width="4"/><path d="M14 2 L22 38" stroke="#fdd34d" stroke-width="3"/><path d="M20 8c-4 0-7 3-7 7 0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z" fill="#ff3b30"/><circle cx="20" cy="15" r="2.6" fill="#fff"/></svg>`
 };
 function calIcon(){ const d = nowD(); return `<span style="color:#ff3b30;font-size:10px;font-weight:600;margin-top:2px">${WD[d.getDay()]}요일</span><span style="font-size:30px;font-weight:400;line-height:1;margin-top:1px;color:#111">${d.getDate()}</span>`; }
@@ -908,7 +911,7 @@ function unlock(){
 
 /* 5. 홈 */
 const APPS = [
-  ['safari','Safari','i-safari'],['toss','토스','i-toss'],['insta','Instagram','i-insta'],['map','지도','i-map'],['cal','캘린더','i-cal']
+  ['safari','Safari','i-safari'],['toss','토스','i-toss'],['map','지도','i-map'],['cal','캘린더','i-cal']
 ];
 const DOCK = [['msg','메시지','i-msg'],['kakao','카카오톡','i-kakao'],['tel','전화','i-tel'],['photo','사진','i-photo']];
 function appBadge(id){ if (id === 'kakao'){ const n = Object.values(S.unread).reduce((a,b)=>a+b,0); return n ? `<span class="badge">${n}</span>` : ''; } return ''; }
@@ -999,7 +1002,7 @@ VIEWS.room = p => {
     foot = `<div class="kk-foot"><input id="kkIn" type="text" enterkeyhint="send" autocomplete="off" ${ro?`readonly value="${esc(fill(DATA.event.question))}"`:'placeholder="메시지 입력"'}><button class="kk-send" id="kkSend" aria-label="전송"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" stroke="#3a1d1d" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>`;
   } else foot = `<div class="kk-lockbar">${r.id==='group' && S.groupDone ? '대화가 끝났어요' : '이 채팅방에는 메시지를 보낼 수 없어요'}</div>`;
   const go = (r.id === 'jh' && S.choice && !S.ended && !S.replying) ? `<button class="kk-go" id="kkGo">${esc(fill(DATA.choice.button))}</button>` : '';
-  const love = r.id === 'jh' ? `<div class="lv-tag" id="loveTag">♥ <b>${S.love}</b></div>` : '';
+  const love = r.id === 'jh' ? `<div class="lv-tag" id="loveTag">${loveTag()}</div>` : '';
   return `<div class="view kk-room">${hdr(esc(roomTitle(r)) + (r.group?` <span style="color:#666;font-weight:400">${r.members.length+1}</span>`:''), { right: love })}<div class="kk-body" id="kkBody">${roomBody(r)}</div>${go}${foot}</div>`;
 };
 VIEWS.room_after = (w, p) => {
@@ -1097,49 +1100,71 @@ function parseReply(str){
   return out;
 }
 function nth(a, n, cycle){ if (!Array.isArray(a)) return a; return cycle ? a[n % a.length] : a[Math.min(n, a.length-1)]; }
-function loveLv(v){ const L = DATA.jh.love; return v >= L.lv3 ? 3 : v >= L.lv2 ? 2 : 1; }
-function byLv(o){ if (Array.isArray(o)) return o; for (let l = S.lvl; l >= 1; l--) if (o[l]) return o[l]; return o[1]; }
-function addLove(d){
-  if (!d) return '';
-  const before = S.love; S.love = Math.max(0, Math.min(100, S.love + d));
-  const tag = $('#loveTag'); if (tag){ tag.querySelector('b').textContent = S.love; const f = document.createElement('i'); f.className = 'lv-pop' + (d < 0 ? ' neg' : ''); f.textContent = (d > 0 ? '+' : '') + d; tag.appendChild(f); setTimeout(() => f.remove(), 1400); }
-  const L = DATA.jh.love, nl = loveLv(S.love); let extra = '';
-  if (nl > S.lvl){ for (let l = S.lvl + 1; l <= nl; l++) if (L.up[l]) extra += '/' + L.up[l]; S.lvl = nl; }
-  if (S.love >= 100 && before < 100 && L.up[4]) extra += '/' + L.up[4];
-  return extra;
+function loveLv(){ return (S.couple || S.love >= DATA.jh.love.accept) ? 2 : 1; }
+function byLv(o){ if (Array.isArray(o)) return o; for (let l = loveLv(); l >= 1; l--) if (o[l]) return o[l]; return o[1]; }
+function loveTag(){ return S.couple ? '♥ <b>연애 중</b>' : `♥ <b>${S.love}</b>`; }
+function addLove(d, big){
+  if (!d || S.couple) return;
+  S.love = Math.min(100, S.love + d);
+  const tag = $('#loveTag'); if (!tag) return;
+  tag.innerHTML = loveTag();
+  const f = document.createElement('i'); f.className = 'lv-pop' + (big ? ' big' : ''); f.textContent = big ? '결정타 +' + d : '+' + d; tag.appendChild(f); setTimeout(() => f.remove(), big ? 2200 : 1400);
 }
+function setCouple(){ S.couple = true; const tag = $('#loveTag'); if (tag) tag.innerHTML = loveTag(); }
 function decide(text){
-  const r = decideRaw(text);
-  return r.text + (S.ended ? '' : addLove(r.h));
+  const L = DATA.jh.love;
+  let r = null, big = false;
+  if (!S.firstDone){ S.firstDone = true; if (S.noReplySent && DATA.jh.firstReply) S.firstPre = DATA.jh.firstReply + '/'; }
+  if (!S.ended && !S.pending){
+    // 결정타
+    L.hits.forEach((h, i) => { if (!r && !S.hit[i] && new RegExp(h.k, 'i').test(text)){ S.hit[i] = true; r = { text: h.a }; big = true; } });
+    // 내가 고백
+    if (!r && !S.pending && new RegExp(L.confessK, 'i').test(text) && !/(나|저|날|절)\s?(를|을)?\s?좋아|좋아해(요)?\?|사랑해(요)?\?/.test(text)){
+      if (S.couple) r = { text: L.after };
+      else if (S.love >= L.accept){ r = { text: L.yes }; r.couple = true; }
+      else { const n = S.rejects = (S.rejects || 0) + 1; r = { text: nth(L.reject, n - 1) }; }
+    }
+  }
+  if (!r) r = decideRaw(text);
+  let out = r.text;
+  if (S.firstPre){ out = S.firstPre + out; S.firstPre = ''; }
+  if (!S.ended){
+    if (big) addLove(10, true); else addLove(L.perMsg);
+    if (r.couple) setCouple();
+    // 준현이 먼저 고백
+    if (!S.couple && !S.confessed && S.love >= L.accept && !r.couple){
+      S.since = (S.since || 0) + 1;
+      if (S.since > L.confessAfter){ S.confessed = true; out += '/' + L.confess; S.pending = [ Object.assign({ act: 'couple' }, L.confessYes), L.confessNo ]; }
+    }
+  }
+  return out;
 }
 function decideRaw(text){
   const J = DATA.jh;
   let pre = '';
-  if (!S.firstDone){ S.firstDone = true; if (S.noReplySent && J.firstReply) pre = J.firstReply + '/'; }
   if (S.pending){
     const pend = S.pending; S.pending = null;
-    for (const f of pend) if (new RegExp(f.k, 'i').test(text)) return { text: pre + f.a, h: 1 };
+    for (const f of pend) if (new RegExp(f.k, 'i').test(text)){ if (f.act === 'couple') setCouple(); return { text: pre + f.a }; }
+    // 준현 고백에는 대답할 때까지 기다림
+    if (pend.some(f => f.act === 'couple')) S.pending = pend;
   }
   for (let i = 0; i < J.rules.length; i++){
     const r = J.rules[i];
     if (!new RegExp(r.k, 'i').test(text)) continue;
     if (r.tag === 'other'){
       S.other++;
-      if (S.other >= 3 && !S.jealousDone){ S.jealousDone = true; return { text: pre + J.jealous, h: r.h }; }
-      if (S.other >= 2 && r.again) return { text: pre + r.again, h: r.h };
-      if (r.by) for (const w in r.by) if (text.includes(w)) return { text: pre + r.by[w], h: r.h };
-      return { text: pre + r.a, h: r.h };
+      if (S.other >= 3 && !S.jealousDone){ S.jealousDone = true; return { text: pre + J.jealous }; }
+      if (S.other >= 2 && r.again) return { text: pre + r.again };
+      if (r.by) for (const w in r.by) if (text.includes(w)) return { text: pre + r.by[w] };
+      return { text: pre + r.a };
     }
-    const phase = (S.event && r.b) ? 'b' : (S.lvl >= 3 && r.lv3) ? 'lv3' : 'a';
+    const phase = (S.event && r.b) ? 'b' : (loveLv() >= 2 && r.lv2) ? 'lv2' : 'a';
     const key = i + phase; const n = S.counts[key] || 0; S.counts[key] = n + 1;
-    const first = !S.counts['h' + i]; S.counts['h' + i] = 1;
     if (r.then) S.pending = r.then;
-    // 호감도는 처음 한 번만 오르고, 깎이는 말은 할 때마다 깎임
-    return { text: pre + nth(r[phase], n, r.cycle), h: (r.h || 0) < 0 ? r.h : first ? (r.h || 0) : 0 };
+    return { text: pre + nth(r[phase], n, r.cycle) };
   }
   const d = byLv(S.event ? J.defaultsAfter : J.defaults);
-  S.defCount = (S.defCount || 0) + 1;
-  return { text: pre + pick(d), h: S.defCount <= 10 ? 1 : 0 };
+  return { text: pre + pick(d) };
 }
 function userSend(text){
   S.sent = true;
@@ -1213,8 +1238,8 @@ async function goChoice(){
 async function ending(){
   S.ended = true;
   const el = $('#ending');
-  const C = DATA.choice, lv = loveLv(S.love);
-  el.innerHTML = C.ending.concat(C.endingLast[lv]).map(t => `<p>${esc(fill(t))}</p>`).join('') + `<h2>${esc(C.endingTitle[lv])}</h2><div class="end-love">호감도 ${S.love}</div><button class="again">처음부터 다시 보기</button>`;
+  const C = DATA.choice, lv = S.couple ? 2 : 1;
+  el.innerHTML = C.ending.concat(C.endingLast[lv]).map(t => `<p>${esc(fill(t))}</p>`).join('') + `<h2>${esc(C.endingTitle[lv])}</h2><div class="end-love">${S.couple ? '♥ 연애 중' : '호감도 ' + S.love}</div><button class="again">처음부터 다시 보기</button>`;
   el.querySelector('.again').onclick = () => location.reload();
   el.classList.add('on');
   await sleep(2200);
@@ -1316,14 +1341,6 @@ VIEWS.toss_after = w => delegate(w, '[data-acc]', () => go('tossAcc'));
 VIEWS.tossAcc = () => { let lastD = ''; return `<div class="view ts">${hdr(esc(DATA.toss.bank))}<div class="scroll"><div class="ts-head"><small>잔액</small><div class="tm">${won(DATA.toss.balance)}</div></div>${DATA.toss.list.map(l => { const [d,t] = l[0].split(' '); const head = d !== lastD ? `<div class="ts-day">${+d.split('-')[1]}월 ${+d.split('-')[2]}일</div>` : ''; lastD = d; return head + `<div class="ts-row"><div class="tn">${esc(l[1])}<small>${t}${l[3]?' · '+esc(l[3]):''}</small></div><div class="ta ${l[2]>0?'plus':''}">${l[2]>0?'+':''}${won(l[2])}</div></div>`; }).join('')}</div></div>`; };
 
 /* ───── 인스타 ───── */
-function igBar(on){ return `<div class="ig-bar"><button data-ig="insta" class="${on==='me'?'on':''}">프로필</button><button data-ig="igNoti" class="${on==='noti'?'on':''}">알림 ♡</button></div>`; }
-VIEWS.insta = () => { const I = DATA.insta, id = toQwerty(S.last + S.first); return `<div class="view">${hdr('')}<div class="ig-top">${esc(id)}<span>≡</span></div><div class="scroll"><div class="ig-pr"><div class="ig-av"><img src="${avatarSvg('#dbdbdb')}" style="width:100%"></div><div class="ig-st"><div><b>0</b>게시물</div><div><b>${I.followers}</b>팔로워</div><div data-go="igFollow" style="cursor:pointer"><b>${I.following}</b>팔로잉</div></div></div><div class="ig-nm">${esc(fill('{성이름}'))}</div><div class="ig-btns"><button>프로필 편집</button><button>프로필 공유</button></div>${I.highlights.length?`<div class="ig-hl">${I.highlights.map((h,i) => `<div data-hl="${i}"><i style="background-image:url('${ph('hl'+i)}')"></i>${esc(h)}</div>`).join('')}</div>`:''}<div class="ig-tabs"><div class="on">게시물</div><div>태그됨</div></div><div class="ig-empty">📷<b>사진 공유</b>사진을 공유하면 회원님의 프로필에 표시됩니다.</div></div>${igBar('me')}</div>`; };
-function igCommon(w){ delegate(w, '[data-ig]', el => { S.stack = [{ v: el.dataset.ig, p: {} }]; renderApp(); }); delegate(w, '[data-go]', el => go(el.dataset.go)); }
-VIEWS.insta_after = w => { igCommon(w); delegate(w, '[data-hl]', el => openViewer(ph('hl' + el.dataset.hl), DATA.insta.highlights[+el.dataset.hl])); };
-VIEWS.igNoti = () => `<div class="view">${hdr('알림')}<div class="scroll">${DATA.insta.notif.map(n => `<div class="ig-no"><div class="x-av" style="background:hsl(${hash(n[0])%360},35%,70%)"></div><div><b>${esc(n[0])}</b>${esc(n[1])} <span>${n[2]}</span></div></div>`).join('')}</div>${igBar('noti')}</div>`;
-VIEWS.igNoti_after = igCommon;
-VIEWS.igFollow = () => `<div class="view">${hdr('팔로잉')}<div class="scroll"><div class="ig-no"><div class="x-av" style="background:hsl(${hash('minhyuk')%360},35%,70%)"></div><div><b>lee.minhyuk</b><br><span>이민혁</span></div></div><div class="ig-no"><div class="x-av" style="background:hsl(${hash('yuna')%360},35%,70%)"></div><div><b>yuna_seo</b><br><span>서유나</span></div></div></div></div>`;
-VIEWS.igFollow_after = igCommon;
 
 /* ───── 지도 ───── */
 function mapSvg(){
