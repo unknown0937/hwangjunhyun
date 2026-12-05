@@ -54,6 +54,7 @@ const DATA = {
     idle: { at: 40, sec: 10, msg: "{n아}/혹시 지금 자?",
       then: [ { k: "^(응|웅|어|ㅇㅇ)(?![가-힣])|잘\\s?거|자려|졸려|잘게", a: "그럼 자/잘 자. 내일 봐" },
               { k: "아니|안\\s?자|ㄴㄴ|아직", a: "다행이다/갑자기 답이 없어서" } ] },
+    firstContact: 35,   // 이 호감도 전에는 준현이 먼저 연락 안 함 (전화 못 받았을 때 카톡도 안 옴)
     reminder: { app: "미리 알림", text: "정기 보고서 제출", when: "지금" },   // 잠금화면 맨 위 알림 (폰을 켜는 이유)
     noReply: "",
     firstReply: "안 주무시고 계셨네요",
@@ -1448,7 +1449,7 @@ VIEWS.calling_after = (w, p) => {
     const cs = $('#cs'); if (cs) cs.textContent = '상대방이 전화를 받지 않습니다';
     setTimeout(() => {
       if (cur().v === 'calling') back();
-      if (p.jh && !S.ended){ S.called = (S.called||0) + 1; play('jh', DATA.jh.key, polite(S.event ? DATA.jh.call.after : DATA.jh.call.before)); }
+      if (p.jh && !S.ended && S.love >= (DATA.jh.firstContact || 35)){ S.called = (S.called||0) + 1; play('jh', DATA.jh.key, polite(S.event ? DATA.jh.call.after : DATA.jh.call.before)); }
     }, 1400);
   }, FAST ? 1200 : 4200);
 };
