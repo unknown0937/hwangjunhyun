@@ -381,7 +381,7 @@ const DATA = {
     ],
     jh: { name: "황준현", prof: "img/jh_profile.jpg", cover: "img/jh_beach_wide.jpg", info: ["최성물산 자재2팀 근무", "전 FC 최성 선수", "서울 거주"], friends: 38,
       posts: [
-        { t: "방금 전", text: "요즘 자꾸 카톡을 확인하게 된다.", like: 2, cmt: 0, minLove: 32 },   // 호감도 32부터 보임
+        { t: "방금 전", text: "요즘 자꾸 카톡을 확인하게 된다.", like: 2, cmt: 0, minLove: 32 },   // 호감도 32부터 보이고 알림이 뜸 (주인공이 팔로우 중)
         { t: "12월 2일", text: "오늘 합동 회식.\n정장은 아직도 어색하다.", img: "img/jh_selfie.jpg", like: 11, cmt: 1, comments: [["강방글", "이야 잘생겼네"]] },
         { t: "11월 27일", text: "요즘 좀 힘들다.\n일도 사람도 전부 처음부터 다시 하는 기분이다.", like: 9, cmt: 2 },
         { t: "11월 20일", text: "퇴근하고 맥캘란 한 잔.\n이게 요즘 내 삶의 낙이다.", like: 14, cmt: 1 },
@@ -1019,7 +1019,7 @@ function renderPass(){
   const el = $('#pass');
   const K = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],null,['0',''],null];
   el.innerHTML = `<div class="pt">암호 입력</div><div class="dots">${'<i></i>'.repeat(4)}</div><div class="keys">${K.map(k => k ? `<button class="key" data-k="${k[0]}">${k[0]}<small>${k[1]}</small></button>` : '<span></span>').join('')}</div><button class="pc">취소</button>`;
-  el.querySelectorAll('.key').forEach(b => b.onclick = e => { e.stopPropagation(); if (code) return; code = b.dataset.k; el.querySelectorAll('.dots i').forEach((d,i) => setTimeout(() => d.classList.add('on'), i * 70)); setTimeout(unlock, 450); });
+  el.querySelectorAll('.key').forEach(b => b.onclick = e => { e.stopPropagation(); if (code.length >= 4) return; code += b.dataset.k; el.querySelectorAll('.dots i').forEach((d,i) => d.classList.toggle('on', i < code.length)); if (code.length === 4) setTimeout(unlock, 250); });
   el.querySelector('.pc').onclick = e => { e.stopPropagation(); show('#lock'); };
 }
 function unlock(){
@@ -1202,6 +1202,12 @@ function tossBanner(amt, memo){
   b.classList.add('show'); b.onclick = () => { b.classList.remove('show'); openApp('toss'); go('tossAcc'); };
   clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('show'), 3800);
 }
+function fbBanner(post){
+  const b = $('#banner');
+  b.innerHTML = `<div class="noti"><div class="ni ico i-fb" style="width:38px;height:38px;border-radius:10px">${ICON.fb}</div><div class="nb"><div class="nh">Facebook<span>지금</span></div><div class="nt">${esc(DATA.fb.jh.name)}님이 새 게시물을 올렸습니다: ${esc(post.text.split('\n')[0])}</div></div></div>`;
+  b.classList.add('show'); b.onclick = () => { b.classList.remove('show'); openApp('fb'); go('fbJh'); };
+  clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('show'), 4500);
+}
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2600); }
 
 /* ───── 대답 엔진 ───── */
@@ -1364,6 +1370,8 @@ async function flush(){
   await play('jh', DATA.jh.key, decide(text));
   // 사귀게 되면 해피엔딩
   if (S.couple && !S.ended){ await sleep(2500); ending(); return; }
+  // 팔로우 중이라 새 글이 올라오면 알림
+  for (const post of DATA.fb.jh.posts) if (post.minLove && S.love >= post.minLove && !(S.fbSeen || (S.fbSeen = {}))[post.t + post.text]){ S.fbSeen[post.t + post.text] = true; await sleep(1500); fbBanner(post); }
   if (S.queue.length) S.debounce = setTimeout(flush, 600);
 }
 async function setTyping(room, who, on){ S.typingRoom = on ? room : null; S.typingWho = who; S.typingShow = on; refreshRoom(room); }
