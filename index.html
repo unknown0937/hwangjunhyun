@@ -54,6 +54,9 @@ const DATA = {
     idle: { at: 40, sec: 10, msg: "{n아}/혹시 지금 자?",
       then: [ { k: "^(응|웅|어|ㅇㅇ)(?![가-힣])|잘\\s?거|자려|졸려|잘게", a: "그럼 자/잘 자. 내일 봐" },
               { k: "아니|안\\s?자|ㄴㄴ|아직", a: "다행이다/갑자기 답이 없어서" } ] },
+    // 호감도 40에 "보고 싶다" 보냈다가 지움 (한 번만). 뭐 지웠냐고 물으면 차례대로 대답
+    delMsg: { at: 40, msg: "@1.5/보고 싶다#삭제", k: "지웠|지운|지워|삭제|뭐였|뭐라고|뭐\\s?보냈|방금",
+      asks: ["아무것도 아니야", "진짜 아무것도 아니라니까ㅋㅋ", "@2/그냥 보고 싶다고 했어"] },
     firstContact: 35,   // 이 호감도 전에는 준현이 먼저 연락 안 함 (전화 못 받았을 때 카톡도 안 옴)
     reminder: { app: "미리 알림", text: "정기 보고서 제출", when: "지금" },   // 잠금화면 맨 위 알림 (폰을 켜는 이유)
     noReply: "",
@@ -378,6 +381,7 @@ const DATA = {
     ],
     jh: { name: "황준현", prof: "img/jh_profile.jpg", cover: "img/jh_beach_wide.jpg", info: ["최성물산 자재2팀 근무", "전 FC 최성 선수", "서울 거주"], friends: 38,
       posts: [
+        { t: "방금 전", text: "요즘 자꾸 카톡을 확인하게 된다.", like: 2, cmt: 0, minLove: 32 },   // 호감도 32부터 보임
         { t: "12월 2일", text: "오늘 합동 회식.\n정장은 아직도 어색하다.", img: "img/jh_selfie.jpg", like: 11, cmt: 1, comments: [["강방글", "이야 잘생겼네"]] },
         { t: "11월 27일", text: "요즘 좀 힘들다.\n일도 사람도 전부 처음부터 다시 하는 기분이다.", like: 9, cmt: 2 },
         { t: "11월 20일", text: "퇴근하고 맥캘란 한 잔.\n이게 요즘 내 삶의 낙이다.", like: 14, cmt: 1 },
@@ -1256,6 +1260,8 @@ function decide(text){
   if (!S.firstDone){ S.firstDone = true; if (S.noReplySent && DATA.jh.firstReply) S.firstPre = DATA.jh.firstReply + '/'; }
   // 방금 물어본 질문(약 먹었어? 같은)이 먼저, 그다음 준현이 기다리는 대답(말 놓기, 고백)
   const rude = !S.ended && !S.rudeDone && !S.banmal && tier() === 0 && isBanmal(text) && !new RegExp(SP.mineK, 'i').test(text) && !/자기|여보|서방|허니|달링|베이비|애기|오빠/.test(text);
+  const DL = DATA.jh.delMsg;
+  if (DL && S.delDone && S.delAsk < DL.asks.length && new RegExp(DL.k).test(text)) r = { text: DL.asks[S.delAsk++], raw: true };
   if (S.pending){ const pend = S.pending; S.pending = null; for (const f of pend) if (!r && new RegExp(f.k, 'i').test(text)) r = { text: f.a, bonus: f.bonus || 0 }; }
   if (!r && S.wait){ for (const f of S.wait) if (!r && new RegExp(f.k, 'i').test(text)){ r = { text: f.a, raw: true }; if (f.act === 'couple') r.couple = true; if (f.act === 'banmal') S.banmal = true; } if (r) S.wait = null; }
   if (!r && !S.ended){
@@ -1281,6 +1287,8 @@ function decide(text){
     // 말 놓기
     if (!S.banmal && !S.banmalAsked && S.love >= SP.ask && !S.wait){ S.banmalAsked = true; out += '/' + SP.askMsg; S.wait = [ Object.assign({ act: 'banmal' }, SP.yes), Object.assign({ act: 'stay' }, SP.no) ]; }
     else if (!S.banmal && S.banmalAsked && S.love >= SP.force){ if (S.wait && S.wait.some(f => f.act === 'banmal')) S.wait = null; S.banmal = true; out += '/' + SP.forceMsg; }
+    // 보냈다가 지우기
+    if (DL && !S.delDone && S.love >= DL.at && out === base && !S.wait && !S.pending){ S.delDone = true; S.delAsk = 0; out += '/' + DL.msg; }
     // 프사 바꾸기
     const PF = DATA.jh.profile;
     if (PF && !S.profChanged && S.love >= PF.at && out === base && !S.wait && !S.pending){ S.profChanged = true; out += '/' + polite(PF.msg); S.pending = PF.then; }
@@ -1537,7 +1545,7 @@ VIEWS.fb_after = bindFb;
 VIEWS.fbRes = p => { const F = DATA.fb, ok = new RegExp(F.match, 'i').test(p.q);
   return `<div class="view fb-view">${hdr('')}${fbTop(p.q)}<div class="scroll"><div class="fb-res">${ok ? `<div class="bl-sec">사람</div><div class="bl-card" data-fj>${blogAv(F.jh.prof)}<div><b>${esc(F.jh.name)}</b><span>${esc(F.jh.info[0])} · 친구 ${F.jh.friends}명</span></div></div>` : `<div class="bl-empty">'${esc(p.q)}'에 대한 검색 결과가 없어요.</div>`}</div></div></div>`; };
 VIEWS.fbRes_after = bindFb;
-VIEWS.fbJh = () => { const J = DATA.fb.jh; return `<div class="view fb-view">${hdr(esc(J.name))}<div class="scroll"><div class="fb-cover" style="background-image:url('${J.cover}')"></div><div class="fb-pr">${blogAv(J.prof)}<h3>${esc(J.name)}</h3><div class="fr">친구 ${J.friends}명</div></div><div class="fb-info">${J.info.map(t => `<div>${esc(t)}</div>`).join('')}</div>${J.posts.map(p => fbPost(J.name, J.prof, p)).join('')}</div></div>`; };
+VIEWS.fbJh = () => { const J = DATA.fb.jh; return `<div class="view fb-view">${hdr(esc(J.name))}<div class="scroll"><div class="fb-cover" style="background-image:url('${J.cover}')"></div><div class="fb-pr">${blogAv(J.prof)}<h3>${esc(J.name)}</h3><div class="fr">친구 ${J.friends}명</div></div><div class="fb-info">${J.info.map(t => `<div>${esc(t)}</div>`).join('')}</div>${J.posts.filter(p => !p.minLove || S.love >= p.minLove).map(p => fbPost(J.name, J.prof, p)).join('')}</div></div>`; };
 VIEWS.fbJh_after = bindFb;
 
 /* X */
