@@ -4,7 +4,7 @@
 /*
   자리표시: {성이름} 전체 이름 / {성} 성만 / {n} 이름만 / {n아} 지은아·수아야 / {n이} 지은이·수아 / {이름마스킹} 김*은
   대답 쓰는 법: "/" 차례로 여러 말풍선, "|" 그중 하나 무작위, "@2" 2초 쉬기,
-               "#셀카" 셀카 사진 보내기, "#입금:50000:밥값" 토스 입금, 말 끝에 "#삭제" 1.5초 뒤 삭제된 메시지
+               "#셀카" 셀카 사진 보내기, "#입력:2" 다음 말풍선 전에 입력 중 표시를 2초 보여 주기, "#입금:50000:밥값" 토스 입금, 말 끝에 "#삭제" 1.5초 뒤 삭제된 메시지
   대답 a 에 ["처음", "두 번째", "세 번째부터"] 처럼 목록을 쓰면 같은 말을 또 할 때마다 다음 대답이 나와요.
   b 는 사건(친구 연락) 뒤의 대답이에요. 비우면 a 를 그대로 써요.
   사진 칸("")에 "data:image/jpeg;base64,..." 를 넣으면 그 사진이 나와요. 비우면 회색 자리표시가 나와요.
@@ -125,7 +125,7 @@ const DATA = {
       { t0: ["네?/아 그게/그런 건 제가 판단할 문제가 아닌 것 같습니다", "아 네/네"], t3: ["예뻐", "몇 번 물어도 똑같아ㅋㅋ"], flirt: true, k: "(나|저) (안 )?(예뻐|이뻐|예쁘)|예뻐\\?|이뻐\\?|예뻐요\\?|예쁘죠\\?|예쁜가요", a: ["그걸 꼭 말로 들어야 돼?@2/예뻐/아 이거 말하니까 좀 부끄럽네", "같은 걸 몇 번 물어ㅋㅋ/부끄럽게"] },
       { t0: "네?/남자한테요?", flirt: true, k: "예뻐|이뻐|예쁘다|예뻐요", a: "남자한테 예쁘다고?ㅋㅋ/부끄럽게 왜 그래" },
       { t0: ["네?/아 감사합니다", "아 네/감사합니다"], flirt: true, k: "잘생|멋있|멋져|까리|섹시", a: ["내가?/조금 부끄럽네ㅋㅋ", "또 그러네/그런 말 자꾸 하면 얼굴 빨개져", "알았어 알았어ㅋㅋ/그만해 부끄러우니까"], t2: ["내가?ㅋㅋ/인턴 씨가 그렇게 말하니까 좀 좋네", "그런 말 들으면 나 하루 종일 기분 좋은 거 알아?", "부끄러우니까 그만해/아니 그만하지는 말고"] },
-      { t0: "제가요?/아 네", t3: "귀엽다는 소리는 처음 듣네/인턴 씨한테 들으니까 싫진 않아", flirt: true, k: "귀여|귀엽", a: ["귀엽다고?/그런 말은 처음 들어서/좀 부끄럽네", "또 그러네ㅋㅋ/나 이런 거 익숙하지 않아"] },
+      { t0: ["제가요?/#입력:2갑자기 왜 그러시죠", "또요?/#입력:2그런 말은 좀 곤란합니다"], t3: "귀엽다는 소리는 처음 듣네/인턴 씨한테 들으니까 싫진 않아", flirt: true, k: "귀여|귀엽", a: ["귀엽다고?/그런 말은 처음 들어서/좀 부끄럽네", "또 그러네ㅋㅋ/나 이런 거 익숙하지 않아"] },
       { t0: ["아저씨는 아닌데요", "말투가 딱딱하다는 말은 가끔 듣습니다", "꼰대요?"], k: "아저씨|할아버지|꼰대|아재|영감", a: ["아저씨라니. 이 얼굴 보고", "취향이 좀 그렇다는 소리는 들어", "꼰대는 좀 상처네ㅋㅋ"] },
       { t0: ["스물여섯입니다", "왜 물어보세요?"], k: "몇\\s?살|나이", a: ["스물여섯", "왜, 많아 보여?"] },
       { t0: "네?/아니 그게/동료로서는 좋은 분이라고 생각합니다", t3: "그걸 꼭 말로 해야 알아?/모르는 척하는 거면 반칙이야", flirt: true, k: "(나|저|날|절)\\s?(를|을)?\\s?좋아|^좋아해(요)?\\?$", a: "그걸 갑자기 물어보면@1.5/좀 부끄러운데/싫었으면 이 시간에 답장 안 했겠지" },
@@ -1216,13 +1216,14 @@ function parseReply(str){
   const opts = str.split('|'); str = pick(opts);
   const out = [];
   for (const part of str.split('/')){
-    const toks = part.split(/(@\d+(?:\.\d+)?|#셀카|#입금:\d+:[^#@]+?(?=$|@|#)|#삭제)/).filter(Boolean);
+    const toks = part.split(/(@\d+(?:\.\d+)?|#셀카|#입금:\d+:[^#@]+?(?=$|@|#)|#삭제|#입력:\d+(?:\.\d+)?)/).filter(Boolean);
     let lastText = null;
     for (const t of toks){
       if (t[0] === '@' && /^@\d/.test(t)) out.push({ pause: parseFloat(t.slice(1)) });
       else if (t === '#셀카') out.push({ photo: true });
       else if (t.startsWith('#입금:')){ const [, a, m] = t.split(':'); out.push({ deposit: +a, memo: m }); }
       else if (t === '#삭제'){ if (lastText) lastText.del = true; }
+      else if (t.startsWith('#입력:')) out.push({ hold: parseFloat(t.slice(4)) });
       else if (t.trim()){ lastText = { text: t.trim() }; out.push(lastText); }
     }
   }
@@ -1258,7 +1259,7 @@ function setCouple(){ S.couple = true; drawLove('♥', true); }
 function polite(str){
   if (S.banmal || typeof str !== 'string') return str;
   const P = DATA.jh.polite;
-  return str.split(/(@\d+(?:\.\d+)?|#셀카|#입금:\d+:[^#@/]+?(?=$|@|#|\/)|#삭제|\/|\|)/).map(t => { const k = t.trim(); return P[k] ? t.replace(k, P[k]) : t; }).join('');
+  return str.split(/(@\d+(?:\.\d+)?|#셀카|#입금:\d+:[^#@/]+?(?=$|@|#|\/)|#삭제|#입력:\d+(?:\.\d+)?|\/|\|)/).map(t => { const k = t.trim(); return P[k] ? t.replace(k, P[k]) : t; }).join('');
 }
 function decide(text){
   const L = DATA.jh.love, SP = DATA.jh.speech;
@@ -1383,14 +1384,16 @@ async function play(room, who, replyStr){
   const shy = room === 'jh' && S.shy; S.shy = false;
   if (shy){ const n = 2 + Math.floor(Math.random() * 2); for (let i = 0; i < n; i++){ await setTyping(room, who, true); await sleep(900 + Math.random() * 1200); await setTyping(room, who, false); await sleep(700 + Math.random() * 1300); } }
   else if (hesitate){ await setTyping(room, who, true); await sleep(1400); await setTyping(room, who, false); await sleep(1300); }
+  let hold = 0;
   for (const t of toks){
+    if (t.hold){ hold = t.hold; continue; }
     if (t.pause){ await setTyping(room, who, false); await sleep(t.pause*1000); continue; }
     if (t.deposit){
       DATA.toss.balance += t.deposit; DATA.toss.list.unshift([ymd(nowD()) + ' ' + hm(nowD()), DATA.jh.kakaoName, t.deposit, t.memo]);
       tossBanner(t.deposit, t.memo); continue;
     }
     await setTyping(room, who, true);
-    await sleep(t.photo ? 1800 : Math.min(2600, 600 + (t.text||'').length * 70 + Math.random()*500));
+    await sleep(hold ? hold * 1000 : t.photo ? 1800 : Math.min(2600, 600 + (t.text||'').length * 70 + Math.random()*500)); hold = 0;
     await setTyping(room, who, false);
     const it = pushMsg(room, t.photo ? { who, img: SELFIE() } : { who, text: t.text });
     if (t.del){ await sleep(1500); it.del = true; delete it.text; refreshRoom(room); }
